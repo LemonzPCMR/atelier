@@ -5,7 +5,7 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [x] L00 — Preliminary feasibility research
 - [x] L01 — Fork and development branch
 - [ ] L02 — Audit platform-specific code and dependencies
-- [ ] L03 — Compile and smoke-test native .NET sidecar
+- [x] L03 — Compile and smoke-test native .NET sidecar
 - [ ] L04 — Resolve CodeWalker.Core runtime compatibility
 - [ ] L05 — Cross-platform build scripts
 - [ ] L06 — Compile and launch Tauri application
@@ -19,3 +19,5 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [ ] L14 — Arch desktop acceptance tests and stable release
 
 Mark milestones complete only with recorded evidence. Preserve upstream licensing. Prioritize offline workflows; do not bypass licensing or authentication. Use CHECKPOINT.md to record build commands, results, blockers and next steps.
+
+Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51684725047 — both native publish and startup/health smoke tests passed. Desktop compilation pending; CodeWalker functional tests pending.
