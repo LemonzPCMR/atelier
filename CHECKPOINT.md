@@ -7,3 +7,7 @@ Verified source: package.json invokes PowerShell; sidecar/publish.ps1 targets wi
 Added experimental sidecar/publish-linux.sh, retaining existing Windows script. It overrides RuntimeIdentifiers for the Linux publish and installs the Tauri-named executable. Not yet executed or validated.
 
 Next: run `bash sidecar/publish-linux.sh` with .NET 8 SDK on Linux x86-64, capture errors, inspect CodeWalker dependencies and smoke-test backend. Audit Rust platform-specific code before desktop build. Disable upstream release updater for experimental Linux builds without bypassing authentication. No production release or Windows changes yet.
+
+## Latest checkpoint
+
+L03 and L06 passed (run 51688118389). CodeWalker assembly probe and authenticated API tests passed; functional asset processing remains pending. German Menyoo warning assertions now select their locale explicitly. Added Linux Secret Service keyring backend while retaining Windows Credential Manager; build and credential persistence verification pending. Next: inspect platform paths, test credentials with a real Secret Service session, and exercise asset APIs. Desktop startup survival is not a rendering test.
