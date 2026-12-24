@@ -24,6 +24,15 @@ jobs:
         if: runner.os == 'Windows'
         shell: powershell
         run: ./sidecar/publish.ps1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Smoke test Linux
+        if: runner.os == 'Linux'
+        run: python sidecar/smoke-test.py src-tauri/binaries/fg-atelier-sidecar-x86_64-unknown-linux-gnu
+      - name: Smoke test Windows
+        if: runner.os == 'Windows'
+        run: python sidecar/smoke-test.py src-tauri/binaries/fg-atelier-sidecar-x86_64-pc-windows-msvc.exe
       - uses: actions/upload-artifact@v4
         with:
           name: sidecar-${{ runner.os }}
