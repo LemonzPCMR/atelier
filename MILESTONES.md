@@ -1,0 +1,21 @@
+# Atelier native Linux port
+
+Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and upstream license. No Wine or Proton required.
+
+- [x] L00 — Preliminary feasibility research
+- [x] L01 — Fork and development branch
+- [ ] L02 — Audit platform-specific code and dependencies
+- [ ] L03 — Compile and smoke-test native .NET sidecar
+- [ ] L04 — Resolve CodeWalker.Core runtime compatibility
+- [ ] L05 — Cross-platform build scripts
+- [ ] L06 — Compile and launch Tauri application
+- [ ] L07 — Linux paths, GTA detection and credential storage
+- [ ] L08 — Validate YDD/YTD/YLD importing
+- [ ] L09 — Validate 3D previews and animations
+- [ ] L10 — Validate texture processing and tattoos
+- [ ] L11 — Validate YMT generation and FiveM exports
+- [ ] L12 — Regression tests and Windows compatibility
+- [ ] L13 — Linux CI and AppImage/Arch packaging
+- [ ] L14 — Arch desktop acceptance tests and stable release
+
+Mark milestones complete only with recorded evidence. Preserve upstream licensing. Prioritize offline workflows; do not bypass licensing or authentication. Use CHECKPOINT.md to record build commands, results, blockers and next steps.
