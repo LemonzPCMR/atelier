@@ -21,7 +21,7 @@ fn get_device_info(app: tauri::AppHandle) -> DeviceInfo {
         .unwrap_or_else(|_| "Unknown device".into());
     DeviceInfo {
         name,
-        platform: "windows".into(),
+        platform: std::env::consts::OS.into(),
         app_version: app.package_info().version.to_string(),
     }
 }
@@ -107,7 +107,7 @@ async fn open_log_window(app: tauri::AppHandle) -> Result<(), String> {
     .inner_size(LOG_WINDOW_SIZE.0, LOG_WINDOW_SIZE.1)
     .min_inner_size(640.0, 320.0)
     .decorations(false)
-    .transparent(true);
+    .transparent(cfg!(target_os = "windows"));
 
     // Dock it BESIDE the main window (right, else left if that would leave the
     // monitor) so build progress is readable next to the build dialog. Only on
@@ -119,6 +119,8 @@ async fn open_log_window(app: tauri::AppHandle) -> Result<(), String> {
     let window = builder.build().map_err(|e| e.to_string())?;
 
     // Same glass look as the main window.
+    #[cfg(target_os = "windows")]
+    {
     use tauri::window::{Effect, EffectsBuilder};
     let _ = window.set_effects(
         EffectsBuilder::new()
@@ -128,6 +130,9 @@ async fn open_log_window(app: tauri::AppHandle) -> Result<(), String> {
             .effect(Effect::Blur)
             .build(),
     );
+    }
+    #[cfg(not(target_os = "windows"))]
+    let _ = window;
     Ok(())
 }
 
@@ -174,6 +179,7 @@ pub fn run() {
             // Re-apply the window effects at runtime and LOG the result — the
             // declarative config gives no feedback when an effect silently
             // fails on a given Windows build.
+            #[cfg(target_os = "windows")]
             if let Some(window) = app.get_webview_window("main") {
                 use tauri::window::{Effect, EffectsBuilder};
                 let effects = EffectsBuilder::new()
