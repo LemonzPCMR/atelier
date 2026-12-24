@@ -7,8 +7,8 @@
     <RootNamespace>Feelgood.Atelier.Sidecar</RootNamespace>
     <AssemblyName>Feelgood.Atelier.Sidecar</AssemblyName>
     <Version>0.1.0</Version>
-    <!-- Single-file publish target is win-x64 only (Tauri desktop app). -->
-    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <!-- Native Tauri sidecar publish targets. -->
+    <RuntimeIdentifiers>win-x64;linux-x64</RuntimeIdentifiers>
     <!-- publish.ps1 ships ONLY the single exe (Tauri sidecar naming scheme),
          so native libs (Magick.Native-Q8-x64.dll) must be bundled into it and
          self-extracted at runtime — otherwise Magick.NET dies with
