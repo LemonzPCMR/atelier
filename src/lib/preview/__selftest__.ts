@@ -27,6 +27,11 @@ import {
 } from "./appearance";
 import { parseMenyooXml, parseMenyooXmlText } from "./menyoo";
 import type { PedAppearanceExtras } from "./appearance";
+import i18n from "@/lib/i18n";
+
+// Warning assertions below intentionally use German translations. Do not
+// depend on Bun/Vite runtime detection or the host locale.
+await i18n.changeLanguage("de");
 
 let passed = 0;
 const failures: string[] = [];
