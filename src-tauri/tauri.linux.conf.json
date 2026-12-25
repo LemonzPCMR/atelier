@@ -8,7 +8,7 @@
         "minWidth": 1200,
         "minHeight": 760,
         "center": true,
-        "decorations": false,
+        "decorations": true,
         "transparent": false
       }
     ]
