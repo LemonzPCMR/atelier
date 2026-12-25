@@ -17,6 +17,8 @@ namespace Feelgood.Atelier.Sidecar.Parsing;
 /// </summary>
 public static class ImportScanner
 {
+    private static readonly StringComparer FilePathComparer = OperatingSystem.IsWindows() ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+
     private const int MaxDepth = 6;
     private const int MaxFiles = 5000;
     private const int MaxUnmatchedWarnings = 15;
@@ -105,7 +107,7 @@ public static class ImportScanner
     {
         var root = Path.GetFullPath(folderPath);
         var warnings = new List<LocalizedMessage>();
-        var filesByDir = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
+        var filesByDir = new Dictionary<string, List<string>>(FilePathComparer);
 
         var fileCount = 0;
         var truncated = false;
@@ -123,7 +125,7 @@ public static class ImportScanner
 
         foreach (var (dir, files) in filesByDir)
         {
-            var consumed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var consumed = new HashSet<string>(FilePathComparer);
             TryApplyPackMetadata(dir, root, files, entries, consumed, warnings, log);
             ScanByConvention(dir, root, files, entries, consumed, unmatchedTextures, warnings, ref ignoredMapCount);
         }
