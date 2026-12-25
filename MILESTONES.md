@@ -7,7 +7,7 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [ ] L02 — Audit platform-specific code and dependencies
 - [x] L03 — Compile and smoke-test native .NET sidecar
 - [ ] L04 — Resolve CodeWalker.Core runtime compatibility
-- [ ] L05 — Cross-platform build scripts
+- [x] L05 — Cross-platform build scripts
 - [x] L06 — Compile and launch Tauri application
 - [ ] L07 — Linux paths, GTA detection and credential storage
 - [ ] L08 — Validate YDD/YTD/YLD importing
@@ -23,3 +23,5 @@ Mark milestones complete only with recorded evidence. Preserve upstream licensin
 Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51684725047 — both native publish and startup/health smoke tests passed. Desktop compilation pending; CodeWalker functional tests pending.
 
 Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51688118389 — desktop compilation on both platforms, frontend regression tests and Linux virtual-display startup survival passed. Interactive rendering and asset operations remain unverified.
+
+L05 evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51691876717 — unified sidecar publisher and desktop compilation passed on Linux and Windows.
