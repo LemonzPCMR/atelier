@@ -250,7 +250,14 @@ namespace CodeWalker.GameFiles
 
             if (string.IsNullOrEmpty(key))
             {
-                byte[] exedata = File.ReadAllBytes(path + "\\gta5.exe");
+                var executable = Path.Combine(path, "GTA5.exe");
+                if (!File.Exists(executable))
+                {
+                    executable = Directory.EnumerateFiles(path)
+                        .FirstOrDefault(file => string.Equals(Path.GetFileName(file), "GTA5.exe", StringComparison.OrdinalIgnoreCase))
+                        ?? executable;
+                }
+                byte[] exedata = File.ReadAllBytes(executable);
                 GenerateV2(exedata, null);
             }
             else
