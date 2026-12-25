@@ -16,12 +16,21 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         var expected = Path.Combine(root, "Mixed Case", "Sample.RPF");
         if (!File.Exists(expected) || archive.GetPhysicalFilePath() != expected)
             throw new Exception("Physical archive path mismatch");
+        var payload = System.Text.Encoding.UTF8.GetBytes("Atelier cross-platform archive fixture");
+        var directory = CodeWalker.GameFiles.RpfFile.CreateDirectory(archive.Root, "Textures");
+        CodeWalker.GameFiles.RpfFile.CreateFile(directory, "Sample.BIN", payload);
         var manager = new CodeWalker.GameFiles.RpfManager();
         var errors = new List<string>();
         manager.Init(root, _ => {}, errors.Add, buildIndex: false);
         if (errors.Count != 0 || !manager.RpfDict.ContainsKey(@"mixed case\sample.rpf"))
             throw new Exception("Archive discovery failed: " + string.Join("; ", errors));
-        Console.WriteLine("RPF creation and discovery passed");
+        var indexed = manager.RpfDict[@"mixed case\sample.rpf"];
+        var entry = indexed.AllEntries.OfType<CodeWalker.GameFiles.RpfFileEntry>()
+            .Single(e => e.NameLower == "sample.bin");
+        var extracted = indexed.ExtractFile(entry);
+        if (extracted == null || !payload.SequenceEqual(extracted))
+            throw new Exception("Archive payload round-trip mismatch");
+        Console.WriteLine("RPF creation, discovery and extraction passed");
     }
     finally { Directory.Delete(root, true); }
     return;
