@@ -126,6 +126,7 @@ public sealed class PedBodyService
             try
             {
                 _log.LogInformation("Ped-body prewarm started for {GtaPath}", gtaPath);
+                bool success = true;
                 foreach (var ped in new[] { "mp_m_freemode_01", "mp_f_freemode_01" })
                 {
                     try
@@ -135,14 +136,30 @@ public sealed class PedBodyService
                     }
                     catch (Exception ex)
                     {
+                        success = false;
                         _log.LogWarning(ex, "Prewarm failed for {Ped}", ped);
                     }
                 }
-                IsPrewarmed = true;
-                _log.LogInformation("Ped-body prewarm complete");
+                lock (_gate)
+                {
+                    if (string.Equals(_prewarmPath, gtaPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    {
+                        IsPrewarmed = success;
+                        if (!success) _prewarmPath = null;
+                    }
+                }
+                _log.LogInformation("Ped-body prewarm complete; success={Success}", success);
             }
             catch (Exception ex)
             {
+                lock (_gate)
+                {
+                    if (string.Equals(_prewarmPath, gtaPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
+                    {
+                        IsPrewarmed = false;
+                        _prewarmPath = null;
+                    }
+                }
                 _log.LogWarning(ex, "Ped-body prewarm crashed");
             }
         });
