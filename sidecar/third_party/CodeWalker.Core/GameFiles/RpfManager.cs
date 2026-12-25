@@ -37,9 +37,10 @@ namespace CodeWalker.GameFiles
             UpdateStatus = updateStatus;
             ErrorLog = errorLog;
 
-            string replpath = folder + "\\";
             var sopt = rootOnly ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories;
-            string[] allfiles = Directory.GetFiles(folder, "*.rpf", sopt);
+            string[] allfiles = Directory.EnumerateFiles(folder, "*", sopt)
+                .Where(path => string.Equals(System.IO.Path.GetExtension(path), ".rpf", StringComparison.OrdinalIgnoreCase))
+                .ToArray();
 
             BaseRpfs = new List<RpfFile>();
             ModRpfs = new List<RpfFile>();
@@ -56,7 +57,7 @@ namespace CodeWalker.GameFiles
             {
                 try
                 {
-                    RpfFile rf = new RpfFile(rpfpath, rpfpath.Replace(replpath, ""));
+                    RpfFile rf = new RpfFile(rpfpath, System.IO.Path.GetRelativePath(folder, rpfpath).Replace('/', '\\'));
 
                     if (ExcludePaths != null)
                     {
