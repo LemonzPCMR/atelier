@@ -5,6 +5,28 @@ using Feelgood.Atelier.Sidecar.Api;
 using Microsoft.AspNetCore.Hosting.Server;
 using Microsoft.AspNetCore.Hosting.Server.Features;
 
+// Explicit offline regression mode; never opens a listener or reads game assets.
+if (args.Length == 1 && args[0] == "--selftest-rpf")
+{
+    var root = Path.Combine(Path.GetTempPath(), "Atelier RPF " + Guid.NewGuid().ToString("N"));
+    try
+    {
+        Directory.CreateDirectory(Path.Combine(root, "Mixed Case"));
+        var archive = CodeWalker.GameFiles.RpfFile.CreateNew(root, @"Mixed Case\Sample.RPF");
+        var expected = Path.Combine(root, "Mixed Case", "Sample.RPF");
+        if (!File.Exists(expected) || archive.GetPhysicalFilePath() != expected)
+            throw new Exception("Physical archive path mismatch");
+        var manager = new CodeWalker.GameFiles.RpfManager();
+        var errors = new List<string>();
+        manager.Init(root, _ => {}, errors.Add, buildIndex: false);
+        if (errors.Count != 0 || !manager.RpfDict.ContainsKey(@"mixed case\sample.rpf"))
+            throw new Exception("Archive discovery failed: " + string.Join("; ", errors));
+        Console.WriteLine("RPF creation and discovery passed");
+    }
+    finally { Directory.Delete(root, true); }
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // stdout is reserved for the single FG_SIDECAR_READY handshake line that the
