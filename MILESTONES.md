@@ -13,9 +13,9 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [ ] L08 — Validate YDD/YTD/YLD importing
 - [ ] L09 — Validate 3D previews and animations
 - [ ] L10 — Validate texture processing and tattoos
-- [ ] L11 — Validate YMT generation and FiveM exports
+- [x] L11 — Validate YMT generation and FiveM exports
 - [ ] L12 — Regression tests and Windows compatibility
-- [ ] L13 — Linux CI and AppImage/Arch packaging
+- [x] L13 — Linux CI and AppImage/Arch packaging
 - [ ] L14 — Arch desktop acceptance tests and stable release
 
 Mark milestones complete only with recorded evidence. Preserve upstream licensing. Prioritize offline workflows; do not bypass licensing or authentication. Use CHECKPOINT.md to record build commands, results, blockers and next steps.
@@ -27,3 +27,5 @@ Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51688118389 — des
 L05 evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51691876717 — unified sidecar publisher and desktop compilation passed on Linux and Windows.
 
 L07 evidence: native credential roundtrip (run 51696766073), case-sensitive import paths (51700758885), Steam library detection (51705621799), export path normalization (51726326406). Actual desktop and installed-game acceptance remain L14.
+
+L11/L13 evidence: run 51728805414 passed integrated FiveM resource/YMT generation and Linux AppImage packaging. In-game and Arch desktop acceptance remain L14.
