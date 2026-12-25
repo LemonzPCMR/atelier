@@ -31,6 +31,26 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         if (extracted == null || !payload.SequenceEqual(extracted))
             throw new Exception("Archive payload round-trip mismatch");
         Console.WriteLine("RPF creation, discovery and extraction passed");
+
+        // PPM is a simple lossless RGB fixture, independent of image encoders.
+        var source = Path.Combine(root, "Colour Fixture.ppm");
+        File.WriteAllBytes(source, System.Text.Encoding.ASCII.GetBytes("P6\n8 8\n255\n")
+            .Concat(Enumerable.Range(0, 64).SelectMany(_ => new byte[] { 240, 32, 16 })).ToArray());
+        var ytdBytes = Feelgood.Atelier.Sidecar.Engine.Build.TattooTextureBuilder.BuildYtd(
+            source, "fixture", 8, "BC3");
+        var metadata = Feelgood.Atelier.Sidecar.Parsing.YtdParser.Parse(ytdBytes);
+        if (metadata.Count != 1)
+            throw new Exception("YTD texture count mismatch");
+        var resource = CodeWalker.GameFiles.RpfFile.CreateResourceFileEntry(ref ytdBytes, 0);
+        var ytd = CodeWalker.GameFiles.RpfFile.GetFile<CodeWalker.GameFiles.YtdFile>(
+            resource, CodeWalker.GameFiles.ResourceBuilder.Decompress(ytdBytes));
+        var texture = ytd.TextureDict.Textures.data_items.Single();
+        var pixels = CodeWalker.Utils.DDSIO.GetPixels(texture, 0);
+        if (texture.Name != "fixture" || texture.Width != 8 || texture.Height != 8 ||
+            pixels == null || pixels.Length != 8 * 8 * 4 ||
+            pixels[2] < 200 || pixels[0] > 60 || pixels[1] > 70 || pixels[3] < 240)
+            throw new Exception("YTD colour or metadata round-trip mismatch");
+        Console.WriteLine("YTD encoding, decoding and colour round-trip passed");
     }
     finally { Directory.Delete(root, true); }
     return;
