@@ -1,7 +1,7 @@
 name: Cross-platform sidecar build
 on:
   push:
-    branches: [development/linux-port, development/linux-port-finish]
+    branches: [development/linux-port, development/linux-port-finish, development/linux-port-runtime]
   workflow_dispatch:
 concurrency:
   group: linux-port-${{ github.ref }}
