@@ -13,3 +13,9 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 ### BUG-002 — Deprecated GitHub Actions runtime
 - Evidence: run 22 warns that Node.js 20 actions are being forced to run on Node.js 24.
 - Status: deferred CI maintenance; update action versions separately unless it blocks port verification.
+
+### BUG-003 — Refresh-token plaintext fallback
+- Component: `src/lib/settings.ts`.
+- Keychain failures fall back to settings-store token persistence, including native desktop failures rather than only browser development.
+- Impact: refresh tokens may be stored without OS keychain protection when Secret Service is unavailable.
+- Status: deferred security review; native keychain roundtrip passed CI. Resolve before stable release.
