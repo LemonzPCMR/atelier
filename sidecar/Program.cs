@@ -115,6 +115,21 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
     return;
 }
 
+// Optional local asset verification; no game installation or network required.
+if (args.Length == 3 && args[0] == "--selftest-assets")
+{
+    var drawable = File.ReadAllBytes(args[1]);
+    var textures = File.ReadAllBytes(args[2]);
+    var meshes = Feelgood.Atelier.Sidecar.Parsing.YddParser.Parse(drawable);
+    var images = Feelgood.Atelier.Sidecar.Parsing.YtdParser.Parse(textures);
+    var result = Feelgood.Atelier.Sidecar.Engine.GlbBuilder.Build(drawable, textures, null,
+        Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+    if (meshes.Count == 0 || images.Count == 0 || result.VertexCount == 0 || result.PolyCount == 0)
+        throw new Exception("Asset preview contains no usable geometry or textures");
+    Console.WriteLine($"Asset verification: {meshes.Count} drawables, {images.Count} textures, {result.VertexCount} vertices, {result.PolyCount} triangles");
+    return;
+}
+
 var builder = WebApplication.CreateBuilder(args);
 
 // stdout is reserved for the single FG_SIDECAR_READY handshake line that the
