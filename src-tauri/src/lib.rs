@@ -13,6 +13,25 @@ struct DeviceInfo {
     app_version: String,
 }
 
+/// Suggest a Steam Legacy installation on Linux without modifying settings.
+#[tauri::command]
+fn suggest_gta_path() -> Option<String> {
+    if !cfg!(target_os = "linux") { return None; }
+    let home = std::path::PathBuf::from(std::env::var_os("HOME")?);
+    let roots = [
+        home.join(".local/share/Steam"),
+        home.join(".steam/steam"),
+        home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
+    ];
+    for root in roots {
+        let candidate = root.join("steamapps/common/Grand Theft Auto V");
+        if candidate.join("update/update.rpf").is_file() && candidate.join("x64a.rpf").is_file() {
+            return Some(candidate.to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
 /// Basic device metadata used for the auth device-exchange payload.
 #[tauri::command]
 fn get_device_info(app: tauri::AppHandle) -> DeviceInfo {
@@ -165,6 +184,7 @@ pub fn run() {
             sidecar::get_sidecar_info,
             sidecar::restart_sidecar,
             get_device_info,
+            suggest_gta_path,
             frontend_log,
             get_log_dir,
             open_log_window,
