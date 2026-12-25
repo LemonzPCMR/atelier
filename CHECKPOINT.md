@@ -11,3 +11,7 @@ Next: run `bash sidecar/publish-linux.sh` with .NET 8 SDK on Linux x86-64, captu
 ## Latest checkpoint
 
 L03 and L06 passed (run 51688118389). CodeWalker assembly probe and authenticated API tests passed; functional asset processing remains pending. German Menyoo warning assertions now select their locale explicitly. Added Linux Secret Service keyring backend while retaining Windows Credential Manager; build and credential persistence verification pending. Next: inspect platform paths, test credentials with a real Secret Service session, and exercise asset APIs. Desktop startup survival is not a rendering test.
+
+## Real asset verification
+
+Run 51724469763 passed Linux and Windows CI. Downloaded its self-contained Linux sidecar and executed --selftest-assets against privately supplied YDD/YTD files: 1 drawable, 1 texture, 9144 vertices, 3048 triangles. Native execution and preview conversion passed. No user assets committed. Skeleton binding, YLD, actual game archive loading, visual rendering and exports remain unverified. Enhanced support excluded. No owner testing until first pass complete.
