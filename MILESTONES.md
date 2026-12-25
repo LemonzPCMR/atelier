@@ -12,7 +12,7 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [x] L07 — Linux paths, GTA detection and credential storage
 - [ ] L08 — Validate YDD/YTD/YLD importing
 - [ ] L09 — Validate 3D previews and animations
-- [ ] L10 — Validate texture processing and tattoos
+- [x] L10 — Validate texture processing and tattoos
 - [x] L11 — Validate YMT generation and FiveM exports
 - [ ] L12 — Regression tests and Windows compatibility
 - [x] L13 — Linux CI and AppImage/Arch packaging
@@ -29,3 +29,5 @@ L05 evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51691876717 —
 L07 evidence: native credential roundtrip (run 51696766073), case-sensitive import paths (51700758885), Steam library detection (51705621799), export path normalization (51726326406). Actual desktop and installed-game acceptance remain L14.
 
 L11/L13 evidence: run 51728805414 passed integrated FiveM resource/YMT generation and Linux AppImage packaging. In-game and Arch desktop acceptance remain L14.
+
+L10 evidence: run 51738104770 passed native texture encoding/decoding, tattoo overlay, shop metadata and resource generation on both platforms.
