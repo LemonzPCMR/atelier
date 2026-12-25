@@ -20,6 +20,7 @@ import {
   ServerCog,
   X,
 } from "lucide-react";
+import { invoke } from "@tauri-apps/api/core";
 import { open as openDialog } from "@tauri-apps/plugin-dialog";
 import { toast } from "sonner";
 import atelierLogo from "@/assets/atelier-logo.png";
@@ -116,8 +117,10 @@ export function OnboardingWizard({
   const pickGtaPath = async () => {
     setPicking(true);
     try {
+      const suggested = gtaPath ?? await invoke<string | null>("suggest_gta_path").catch(() => null);
       const selected = await openDialog({
         directory: true,
+        defaultPath: suggested ?? undefined,
         title: t("gta.pickerTitle"),
       });
       if (typeof selected === "string") {
