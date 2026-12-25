@@ -271,6 +271,8 @@ public static class ImportScanner
                 textures.Sort(static (a, b) => string.CompareOrdinal(a.Letter, b.Letter));
 
                 consumed.Add(yddPath);
+                var alternate = FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + "_1.ydd");
+                if (alternate != null) consumed.Add(alternate);
                 entries.Add(new ImportScanEntry(
                     yddPath,
                     GuessGender(yddPath, root),
@@ -278,8 +280,9 @@ public static class ImportScanner
                     slot,
                     drawableId,
                     textures,
-                    YldPath: null,
-                    Confidence: "high"));
+                    YldPath: FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + ".yld"),
+                    Confidence: "high",
+                    FirstPersonPath: FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + "_1.ydd")));
             }
         }
     }
