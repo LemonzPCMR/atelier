@@ -4,7 +4,7 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 
 - [x] L00 — Preliminary feasibility research
 - [x] L01 — Fork and development branch
-- [ ] L02 — Audit platform-specific code and dependencies
+- [x] L02 — Audit platform-specific code and dependencies
 - [x] L03 — Compile and smoke-test native .NET sidecar
 - [ ] L04 — Resolve CodeWalker.Core runtime compatibility
 - [x] L05 — Cross-platform build scripts
@@ -34,3 +34,5 @@ L10 evidence: run 51738104770 passed native texture encoding/decoding, tattoo ov
 
 L08 evidence: runs 51712858181, 51711395614 and 51748836363 passed synthetic YDD/YTD parsing and native import scanning, including metadata, case-sensitive directories, YLD and first-person associations. YLD is copied, not simulated. Real asset acceptance remains L14.
 L12 evidence: run 51748836363 passed the cross-platform CI suite, including native sidecar, desktop compilation and frontend regressions. Interactive Windows and Arch desktop acceptance are not established by CI.
+
+L02 evidence: platform audit covered native sidecar publishing, Rust window effects and credential backends, Steam discovery, physical versus virtual archive paths, case-sensitive import and cache paths, packaging and updater configuration. Run 51754513358 passed the Linux updater guard build and existing regression suite. Deferred security and maintenance findings are recorded in BUGS.md. Installed-game runtime and interactive acceptance remain L04/L09/L14.
