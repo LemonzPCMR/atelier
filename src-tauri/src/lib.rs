@@ -13,23 +13,56 @@ struct DeviceInfo {
     app_version: String,
 }
 
+/// Extract Steam library paths from modern libraryfolders.vdf.
+fn steam_library_paths(vdf: &str) -> Vec<std::path::PathBuf> {
+    vdf.lines().filter_map(|line| {
+        let line = line.trim().strip_prefix("\"path\"")?.trim();
+        let value = line.strip_prefix('"')?.strip_suffix('"')?;
+        Some(std::path::PathBuf::from(value.replace("\\\\", "\\").replace("\\\"", "\"")))
+    }).collect()
+}
+
+fn find_legacy_gta(roots: &[std::path::PathBuf]) -> Option<std::path::PathBuf> {
+    for root in roots {
+        let mut libraries = vec![root.clone()];
+        if let Ok(vdf) = std::fs::read_to_string(root.join("steamapps/libraryfolders.vdf")) {
+            libraries.extend(steam_library_paths(&vdf));
+        }
+        for library in libraries {
+            let candidate = library.join("steamapps/common/Grand Theft Auto V");
+            if candidate.join("update/update.rpf").is_file() && candidate.join("x64a.rpf").is_file() {
+                return Some(candidate);
+            }
+        }
+    }
+    None
+}
+
 /// Suggest a Steam Legacy installation on Linux without modifying settings.
 #[tauri::command]
 fn suggest_gta_path() -> Option<String> {
     if !cfg!(target_os = "linux") { return None; }
     let home = std::path::PathBuf::from(std::env::var_os("HOME")?);
-    let roots = [
+    let mut roots = vec![
         home.join(".local/share/Steam"),
         home.join(".steam/steam"),
         home.join(".var/app/com.valvesoftware.Steam/.local/share/Steam"),
     ];
-    for root in roots {
-        let candidate = root.join("steamapps/common/Grand Theft Auto V");
-        if candidate.join("update/update.rpf").is_file() && candidate.join("x64a.rpf").is_file() {
-            return Some(candidate.to_string_lossy().into_owned());
-        }
+    if let Some(data) = std::env::var_os("XDG_DATA_HOME") {
+        roots.push(std::path::PathBuf::from(data).join("Steam"));
     }
-    None
+    find_legacy_gta(&roots).map(|path| path.to_string_lossy().into_owned())
+}
+
+#[cfg(test)]
+mod gta_detection_tests {
+    use super::*;
+
+    #[test]
+    fn steam_library_paths_with_spaces() {
+        let vdf = "\"libraryfolders\"\n{\n\"0\"\n{\n\"path\" \"/mnt/Games SSD/SteamLibrary\"\n}\n}";
+        assert_eq!(steam_library_paths(vdf), vec![std::path::PathBuf::from("/mnt/Games SSD/SteamLibrary")]);
+    }
 }
 
 /// Basic device metadata used for the auth device-exchange payload.
