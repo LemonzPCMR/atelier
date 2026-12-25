@@ -78,7 +78,7 @@ with subprocess.Popen([str(binary)], env=env, stdout=subprocess.PIPE, text=True)
             entries = result['entries']
             assert len(entries) == len(groups), result
             for entry in entries:
-                assert entry['slot'] == 'jbib', entry
+                assert entry['guessedType'] == 'jbib' and entry['guessedDrawableId'] == 0, entry
                 assert len(entry['textures']) == 1 and entry['yldPath'], entry
                 parent = pathlib.Path(entry['yddPath']).parent
                 assert pathlib.Path(entry['textures'][0]['path']).parent == parent, entry
