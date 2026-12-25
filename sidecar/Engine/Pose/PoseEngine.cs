@@ -80,7 +80,7 @@ public sealed class PoseEngine
         var definition = PoseCatalog.Find(poseId)
             ?? throw new PoseUnavailableException(poseId, $"Unknown pose id '{poseId}'.");
 
-        var cacheKey = $"{gtaPath.ToLowerInvariant()}|{pedModel}|{poseId}";
+        var cacheKey = $"{(OperatingSystem.IsWindows() ? gtaPath.ToUpperInvariant() : gtaPath)}|{pedModel}|{poseId}";
         if (_poseCache.TryGetValue(cacheKey, out var cached))
             return cached;
 
@@ -125,7 +125,7 @@ public sealed class PoseEngine
         var definition = AnimationCatalog.Find(animId)
             ?? throw new PoseUnavailableException(animId, $"Unknown animation id '{animId}'.");
 
-        var cacheKey = $"{gtaPath.ToLowerInvariant()}|{pedModel}|{animId}";
+        var cacheKey = $"{(OperatingSystem.IsWindows() ? gtaPath.ToUpperInvariant() : gtaPath)}|{pedModel}|{animId}";
         if (_animCache.TryGetValue(cacheKey, out var cached))
             return cached;
 
