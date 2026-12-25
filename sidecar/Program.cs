@@ -51,6 +51,40 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
             pixels[2] < 200 || pixels[0] > 60 || pixels[1] > 70 || pixels[3] < 240)
             throw new Exception("YTD colour or metadata round-trip mismatch");
         Console.WriteLine("YTD encoding, decoding and colour round-trip passed");
+
+        // A synthetic indexed triangle, with no proprietary meshes or shaders.
+        var mesh = CodeWalker.GameFiles.XmlYdd.GetYdd("""
+            <DrawableDictionary>
+              <Item>
+                <Name>fixture_triangle</Name>
+                <DrawableModelsHigh>
+                  <Item><Geometries><Item>
+                    <VertexBuffer>
+                      <Layout type="GTAV1"><Position /></Layout>
+                      <Data>
+                        0 0 0
+                        1 0 0
+                        0 1 0
+                      </Data>
+                    </VertexBuffer>
+                    <IndexBuffer><Data>0 1 2</Data></IndexBuffer>
+                  </Item></Geometries></Item>
+                </DrawableModelsHigh>
+              </Item>
+            </DrawableDictionary>
+            """);
+        var meshBytes = mesh.Save();
+        var stats = Feelgood.Atelier.Sidecar.Parsing.YddParser.Parse(meshBytes);
+        if (stats.Count != 1)
+            throw new Exception("YDD drawable count mismatch");
+        var meshEntry = CodeWalker.GameFiles.RpfFile.CreateResourceFileEntry(ref meshBytes, 0);
+        var loadedMesh = CodeWalker.GameFiles.RpfFile.GetFile<CodeWalker.GameFiles.YddFile>(
+            meshEntry, CodeWalker.GameFiles.ResourceBuilder.Decompress(meshBytes));
+        var geometry = loadedMesh.Drawables.Single().DrawableModels.High.Single().Geometries.Single();
+        if (geometry.VertexData.VertexCount != 3 ||
+            !geometry.IndexBuffer.Indices.SequenceEqual(new ushort[] { 0, 1, 2 }))
+            throw new Exception("YDD geometry round-trip mismatch");
+        Console.WriteLine("YDD indexed triangle round-trip passed");
     }
     finally { Directory.Delete(root, true); }
     return;
