@@ -62,7 +62,7 @@ namespace CodeWalker.GameFiles
             FileInfo fi = new FileInfo(fpath);
             Name = fi.Name;
             NameLower = Name.ToLowerInvariant();
-            Path = relpath.ToLowerInvariant();
+            Path = relpath.Replace('/', '\\').ToLowerInvariant();
             FilePath = fpath;
             FileSize = fi.Length;
         }
@@ -1638,9 +1638,7 @@ namespace CodeWalker.GameFiles
             //create a new, empty RPF file in the filesystem
             //this will assume that the folder the file is going into already exists!
 
-            string fpath = gtafolder;
-            fpath = fpath.EndsWith("\\") ? fpath : fpath + "\\";
-            fpath = fpath + relpath;
+            string fpath = System.IO.Path.Combine(gtafolder, relpath.Replace('\\', System.IO.Path.DirectorySeparatorChar).Replace('/', System.IO.Path.DirectorySeparatorChar));
 
             //if (File.Exists(fpath))
             //{
