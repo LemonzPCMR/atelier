@@ -55,6 +55,8 @@ jobs:
       - name: Windows native credential roundtrip
         if: runner.os == 'Windows'
         run: cargo test --manifest-path src-tauri/Cargo.toml --release --lib native_keyring_roundtrip -- --ignored
+      - name: Steam library detection tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --release --lib gta_detection_tests
       - name: Frontend regression tests
         run: |
           bun run selftest:project
