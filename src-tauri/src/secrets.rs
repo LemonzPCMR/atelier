@@ -32,3 +32,22 @@ pub fn secret_delete(key: String) -> Result<(), String> {
         Err(e) => Err(e.to_string()),
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    #[ignore = "requires an unlocked native credential store"]
+    fn native_keyring_roundtrip() {
+        let key = format!("ci-test-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos());
+        let value = "atelier-ci-test-value".to_string();
+        assert_eq!(secret_get(key.clone()).unwrap(), None);
+        secret_set(key.clone(), value.clone()).unwrap();
+        let read = secret_get(key.clone());
+        let deleted = secret_delete(key.clone());
+        assert_eq!(read.unwrap(), Some(value));
+        deleted.unwrap();
+        assert_eq!(secret_get(key).unwrap(), None);
+    }
+}
