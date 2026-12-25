@@ -84,6 +84,20 @@ with subprocess.Popen([str(binary)], env=env, stdout=subprocess.PIPE, text=True)
                 parent = pathlib.Path(entry['yddPath']).parent
                 assert pathlib.Path(entry['textures'][0]['path']).parent == parent, entry
                 assert pathlib.Path(entry['yldPath']).parent == parent, entry
+            metadata = folder / 'Metadata'
+            metadata.mkdir()
+            for filename in ('jbib_000_u.YDD', 'jbib_000_u_1.YDD', 'jbib_000_u.YLD', 'jbib_diff_000_a_uni.YTD'):
+                (metadata / filename).touch()
+            (metadata / 'pack-metadata.json').write_text(json.dumps({'drawables': [{
+                'exportYddName': 'jbib_000_u.ydd', 'componentId': 11, 'drawableId': 0,
+                'exportYtdNames': ['jbib_diff_000_a_uni.ytd']
+            }]}), encoding='utf-8')
+            result = post('/import/scan', {'folderPath': str(metadata)})
+            assert len(result['entries']) == 1, result
+            entry = result['entries'][0]
+            assert pathlib.Path(entry['firstPersonPath']).name == 'jbib_000_u_1.YDD', entry
+            assert pathlib.Path(entry['yldPath']).name == 'jbib_000_u.YLD', entry
+            assert len(entry['textures']) == 1, entry
             print('Native filesystem and parser error handling checks passed')
     finally:
         proc.terminate()
