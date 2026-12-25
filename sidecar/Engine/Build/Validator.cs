@@ -125,14 +125,14 @@ public static class Validator
             }
 
             // Optional assets must resolve before the exporter starts copying files.
-            foreach (var optional in new[] { drawable.Physics, drawable.FirstPerson })
+            foreach (var optional in drawable.Kind == "prop" ? Array.Empty<AssetRefDto?>() : new[] { drawable.Physics, drawable.FirstPerson })
             {
                 if (optional?.Path == null) continue;
                 var assetPath = BuildPlanner.Resolve(projectDir, optional.Path);
                 if (!File.Exists(assetPath))
                     findings.Add(Finding.Of("error", "ydd_file_missing", id,
                         ("label", label), ("path", assetPath)));
-                else if (TryRead(assetPath) == null)
+                else if (!CanRead(assetPath))
                     findings.Add(Finding.Of("error", "ydd_file_unreadable", id,
                         ("label", label), ("path", assetPath)));
             }
@@ -262,6 +262,12 @@ public static class Validator
                     ("gender", gender), ("slot", slot), ("count", count.ToString()), ("limit", splitAt.ToString())));
             }
         }
+    }
+
+    private static bool CanRead(string path)
+    {
+        try { using var stream = File.OpenRead(path); return stream.Length > 0; }
+        catch { return false; }
     }
 
     private static byte[]? TryRead(string path)
