@@ -7,6 +7,7 @@ import secrets
 import subprocess
 import sys
 import threading
+import tempfile
 import urllib.request
 import urllib.error
 
@@ -40,6 +41,34 @@ with subprocess.Popen([str(binary)], env=env, stdout=subprocess.PIPE, text=True)
         print('Authenticated sidecar info:', info)
         probe = [value for key, value in info.items() if 'codewalker' in key.lower()]
         assert probe == [True], f'CodeWalker assembly probe failed: {info}'
+        base = url.removesuffix('/health')
+        def post(route, body, expected=200):
+            req = urllib.request.Request(base + route, data=json.dumps(body).encode(),
+                headers={'Content-Type': 'application/json', 'x-fg-atelier-token': env['FG_SIDECAR_TOKEN']})
+            try:
+                with urllib.request.urlopen(req, timeout=20) as response:
+                    assert response.status == expected, response.status
+                    return json.load(response)
+            except urllib.error.HTTPError as exc:
+                assert exc.code == expected, (route, exc.code, exc.read())
+                return json.load(exc)
+        with tempfile.TemporaryDirectory(prefix='Atelier clothing ') as root:
+            folder = pathlib.Path(root) / 'Mixed Case ü'
+            folder.mkdir()
+            result = post('/import/scan', {'folderPath': str(folder)})
+            assert isinstance(result, dict), result
+            for extension in ('ydd', 'ytd'):
+                asset = folder / ('test.' + extension.upper())
+                asset.touch()
+                result = post('/parse/' + extension, {'path': str(asset)}, 400)
+                assert result['error'] == 'file_empty', result
+                asset.write_bytes(b'not a GTA resource')
+                result = post('/parse/' + extension, {'path': str(asset)}, 400)
+                assert result['error'] == 'parse_failed', result
+                asset.unlink()
+                result = post('/parse/' + extension, {'path': str(asset)}, 400)
+                assert result['error'] == 'file_not_found', result
+            print('Native filesystem and parser error handling checks passed')
     finally:
         proc.terminate()
         try:
