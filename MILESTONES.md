@@ -9,7 +9,7 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [ ] L04 — Resolve CodeWalker.Core runtime compatibility
 - [x] L05 — Cross-platform build scripts
 - [x] L06 — Compile and launch Tauri application
-- [ ] L07 — Linux paths, GTA detection and credential storage
+- [x] L07 — Linux paths, GTA detection and credential storage
 - [ ] L08 — Validate YDD/YTD/YLD importing
 - [ ] L09 — Validate 3D previews and animations
 - [ ] L10 — Validate texture processing and tattoos
@@ -25,3 +25,5 @@ Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51684725047 — bot
 Evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51688118389 — desktop compilation on both platforms, frontend regression tests and Linux virtual-display startup survival passed. Interactive rendering and asset operations remain unverified.
 
 L05 evidence: https://github.com/LemonzPCMR/atelier/actions/runs/51691876717 — unified sidecar publisher and desktop compilation passed on Linux and Windows.
+
+L07 evidence: native credential roundtrip (run 51696766073), case-sensitive import paths (51700758885), Steam library detection (51705621799), export path normalization (51726326406). Actual desktop and installed-game acceptance remain L14.
