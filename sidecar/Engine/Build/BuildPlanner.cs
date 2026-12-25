@@ -598,7 +598,7 @@ public static class BuildPlanner
     /// <summary>Resolves a project-relative forward-slash path (absolute paths pass through).</summary>
     public static string Resolve(string projectDir, string relativePath)
     {
-        var normalized = relativePath.Replace('/', Path.DirectorySeparatorChar);
+        var normalized = relativePath.Replace('\\', Path.DirectorySeparatorChar).Replace('/', Path.DirectorySeparatorChar);
         return Path.IsPathRooted(normalized)
             ? Path.GetFullPath(normalized)
             : Path.GetFullPath(Path.Combine(projectDir, normalized));
