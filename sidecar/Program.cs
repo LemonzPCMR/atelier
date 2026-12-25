@@ -110,6 +110,32 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
             !geometry.IndexBuffer.Indices.SequenceEqual(new ushort[] { 0, 1, 2 }))
             throw new Exception("YDD geometry round-trip mismatch");
         Console.WriteLine("YDD indexed triangle round-trip passed");
+        var exportRoot = Path.Combine(root, "Export");
+        var sourceMesh = Path.Combine(root, "fixture.ydd");
+        File.WriteAllBytes(sourceMesh, mesh.Save());
+        var gender = new Feelgood.Atelier.Sidecar.Engine.Build.BuildPlanGender
+        {
+            Gender = "female", PedName = "mp_f_freemode_01", GenderLetter = "f", DlcName = "fixture",
+            Components = new() { new("fixture", 11, "jbib", 0, 1, false, false, false) },
+            Props = new()
+        };
+        var plan = new Feelgood.Atelier.Sidecar.Engine.Build.BuildPlan
+        {
+            Options = new("fivem", "fixture", "fixture", true, 256),
+            Warnings = new(), Tattoos = new("fixture", new()), Project = new("fixture", "Fixture", new()),
+            Parts = new() { new() {
+                FolderName = "fixture", DlcName = "fixture", Genders = new() { gender },
+                ReplaceGenders = new(), AddonDrawableCount = 1, ReplaceDrawableCount = 0,
+                Files = new() { new(sourceMesh, "mp_f_freemode_01_fixture^jbib_000_u.ydd", "jbib_000_u.ydd", "female", false, false, Feelgood.Atelier.Sidecar.Engine.Build.PlanFileKind.Ydd) }
+            } }
+        };
+        Feelgood.Atelier.Sidecar.Engine.Build.Targets.FivemBuilder.Build(plan, exportRoot, (_, _, _, _, _) => {});
+        var resourceRoot = Path.Combine(exportRoot, "fixture");
+        if (!File.Exists(Path.Combine(resourceRoot, "fxmanifest.lua")) ||
+            !File.Exists(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture.ymt")) ||
+            !File.ReadAllBytes(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture^jbib_000_u.ydd")).SequenceEqual(File.ReadAllBytes(sourceMesh)))
+            throw new Exception("FiveM export fixture mismatch");
+        Console.WriteLine("FiveM resource and YMT generation passed");
     }
     finally { Directory.Delete(root, true); }
     return;
