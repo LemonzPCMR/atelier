@@ -60,11 +60,11 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
                 <DrawableModelsHigh>
                   <Item><Geometries><Item>
                     <VertexBuffer>
-                      <Layout type="GTAV1"><Position /></Layout>
+                      <Layout type="GTAV1"><Position /><TexCoord0 /></Layout>
                       <Data>
-                        0 0 0
-                        1 0 0
-                        0 1 0
+                        0 0 0 0 0
+                        1 0 0 1 0
+                        0 1 0 0 1
                       </Data>
                     </VertexBuffer>
                     <IndexBuffer><Data>0 1 2</Data></IndexBuffer>
@@ -77,7 +77,7 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         var stats = Feelgood.Atelier.Sidecar.Parsing.YddParser.Parse(meshBytes);
         if (stats.Count != 1)
             throw new Exception("YDD drawable count mismatch");
-        var preview = Feelgood.Atelier.Sidecar.Engine.GlbBuilder.Build(meshBytes, null, null,
+        var preview = Feelgood.Atelier.Sidecar.Engine.GlbBuilder.Build(meshBytes, Feelgood.Atelier.Sidecar.Engine.Build.TattooTextureBuilder.BuildYtd(source, "fixture", 8, "BC3"), null,
             Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
         if (preview.VertexCount != 3 || preview.PolyCount != 1)
             throw new Exception("GLB geometry count mismatch");
@@ -92,7 +92,16 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         if (accessors[primitive.GetProperty("attributes").GetProperty("POSITION").GetInt32()].GetProperty("count").GetInt32() != 3 ||
             accessors[primitive.GetProperty("indices").GetInt32()].GetProperty("count").GetInt32() != 3)
             throw new Exception("GLB accessor count mismatch");
-        Console.WriteLine("YDD to GLB preview conversion passed");
+        if (!primitive.GetProperty("attributes").TryGetProperty("TEXCOORD_0", out _) ||
+            !primitive.TryGetProperty("material", out var materialIndex))
+            throw new Exception("GLB texture coordinates or material missing");
+        var material = document.RootElement.GetProperty("materials")[materialIndex.GetInt32()];
+        var textureIndex = material.GetProperty("pbrMetallicRoughness").GetProperty("baseColorTexture").GetProperty("index").GetInt32();
+        var imageIndex = document.RootElement.GetProperty("textures")[textureIndex].GetProperty("source").GetInt32();
+        var image = document.RootElement.GetProperty("images")[imageIndex];
+        if (image.GetProperty("mimeType").GetString() != "image/png" || !image.TryGetProperty("bufferView", out _))
+            throw new Exception("GLB embedded PNG missing");
+        Console.WriteLine("YDD to textured GLB preview conversion passed");
         var meshEntry = CodeWalker.GameFiles.RpfFile.CreateResourceFileEntry(ref meshBytes, 0);
         var loadedMesh = CodeWalker.GameFiles.RpfFile.GetFile<CodeWalker.GameFiles.YddFile>(
             meshEntry, CodeWalker.GameFiles.ResourceBuilder.Decompress(meshBytes));
