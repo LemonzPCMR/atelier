@@ -68,6 +68,21 @@ with subprocess.Popen([str(binary)], env=env, stdout=subprocess.PIPE, text=True)
                 asset.unlink()
                 result = post('/parse/' + extension, {'path': str(asset)}, 400)
                 assert result['error'] == 'file_not_found', result
+            groups = ['Pack', 'pack'] if sys.platform.startswith('linux') else ['Pack']
+            for name in groups:
+                stream = folder / name
+                stream.mkdir()
+                for filename in ('jbib_000_u.YDD', 'jbib_diff_000_a_uni.YTD', 'jbib_000_u.YLD'):
+                    (stream / filename).touch()
+            result = post('/import/scan', {'folderPath': str(folder)})
+            entries = result['entries']
+            assert len(entries) == len(groups), result
+            for entry in entries:
+                assert entry['slot'] == 'jbib', entry
+                assert len(entry['textures']) == 1 and entry['yldPath'], entry
+                parent = pathlib.Path(entry['yddPath']).parent
+                assert pathlib.Path(entry['textures'][0]['path']).parent == parent, entry
+                assert pathlib.Path(entry['yldPath']).parent == parent, entry
             print('Native filesystem and parser error handling checks passed')
     finally:
         proc.terminate()
