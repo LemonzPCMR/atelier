@@ -344,7 +344,7 @@ public sealed class PedBodyService
             textureName = item.GetTextureName(texIndex);
         }
 
-        var cacheKey = $"{gtaPath.ToLowerInvariant()}|{pedModel}|{slot}|{drawableName}|{textureName ?? "none"}";
+        var cacheKey = $"{(OperatingSystem.IsWindows() ? gtaPath.ToUpperInvariant() : gtaPath)}|{pedModel}|{slot}|{drawableName}|{textureName ?? "none"}";
         if (TryGetLoadedComponent(cacheKey, out var cached))
             return cached;
 
@@ -570,7 +570,7 @@ public sealed class PedBodyService
     /// </summary>
     public PedData LoadPed(string gtaPath, string pedModel)
     {
-        var cacheKey = $"{gtaPath.ToLowerInvariant()}|{pedModel}";
+        var cacheKey = $"{(OperatingSystem.IsWindows() ? gtaPath.ToUpperInvariant() : gtaPath)}|{pedModel}";
         if (_componentCache.TryGetValue(cacheKey, out var cached))
             return cached;
 
