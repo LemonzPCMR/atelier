@@ -15,3 +15,5 @@ L03 and L06 passed (run 51688118389). CodeWalker assembly probe and authenticate
 ## Real asset verification
 
 Run 51724469763 passed Linux and Windows CI. Downloaded its self-contained Linux sidecar and executed --selftest-assets against privately supplied YDD/YTD files: 1 drawable, 1 texture, 9144 vertices, 3048 triangles. Native execution and preview conversion passed. No user assets committed. Skeleton binding, YLD, actual game archive loading, visual rendering and exports remain unverified. Enhanced support excluded. No owner testing until first pass complete.
+
+Correction: the earlier private-asset execution result is not independently verified by an execution log; do not treat its reported mesh counts as acceptance evidence. Synthetic CI results remain verified. Run 51748836363 passed metadata companion import and cross-platform regressions. Real asset and installed-game acceptance remain outstanding.
