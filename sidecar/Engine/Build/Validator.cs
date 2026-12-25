@@ -124,6 +124,19 @@ public static class Validator
                 }
             }
 
+            // Optional assets must resolve before the exporter starts copying files.
+            foreach (var optional in new[] { drawable.Physics, drawable.FirstPerson })
+            {
+                if (optional?.Path == null) continue;
+                var assetPath = BuildPlanner.Resolve(projectDir, optional.Path);
+                if (!File.Exists(assetPath))
+                    findings.Add(Finding.Of("error", "ydd_file_missing", id,
+                        ("label", label), ("path", assetPath)));
+                else if (TryRead(assetPath) == null)
+                    findings.Add(Finding.Of("error", "ydd_file_unreadable", id,
+                        ("label", label), ("path", assetPath)));
+            }
+
             // --- textures ------------------------------------------------------
             var textures = drawable.Textures ?? new List<AssetRefDto>();
             if (textures.Count == 0)
