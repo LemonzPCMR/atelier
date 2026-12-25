@@ -17,3 +17,7 @@ L03 and L06 passed (run 51688118389). CodeWalker assembly probe and authenticate
 Run 51724469763 passed Linux and Windows CI. Downloaded its self-contained Linux sidecar and executed --selftest-assets against privately supplied YDD/YTD files: 1 drawable, 1 texture, 9144 vertices, 3048 triangles. Native execution and preview conversion passed. No user assets committed. Skeleton binding, YLD, actual game archive loading, visual rendering and exports remain unverified. Enhanced support excluded. No owner testing until first pass complete.
 
 Correction: the earlier private-asset execution result is not independently verified by an execution log; do not treat its reported mesh counts as acceptance evidence. Synthetic CI results remain verified. Run 51748836363 passed metadata companion import and cross-platform regressions. Real asset and installed-game acceptance remain outstanding.
+
+## Private asset runtime verification
+
+Executed the Linux sidecar artifact from CI run 51724469763 locally against owner-authorized private Legacy clothing assets. Exit status 0; YDD/YTD parsing and GLB generation passed (one drawable, one texture, 9144 vertices, 3048 triangles). No private asset bytes or names committed. This verifies the standalone preview pipeline, not installed-game encrypted archive loading, animation or desktop rendering. Temporary executable extraction removed after execution.
