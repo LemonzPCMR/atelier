@@ -10,11 +10,11 @@ Target: Arch Linux x86-64, KDE Plasma/Wayland; retain Windows compatibility and 
 - [x] L05 — Cross-platform build scripts
 - [x] L06 — Compile and launch Tauri application
 - [x] L07 — Linux paths, GTA detection and credential storage
-- [ ] L08 — Validate YDD/YTD/YLD importing
+- [x] L08 — Validate YDD/YTD/YLD importing
 - [ ] L09 — Validate 3D previews and animations
 - [x] L10 — Validate texture processing and tattoos
 - [x] L11 — Validate YMT generation and FiveM exports
-- [ ] L12 — Regression tests and Windows compatibility
+- [x] L12 — Regression tests and Windows compatibility
 - [x] L13 — Linux CI and AppImage/Arch packaging
 - [ ] L14 — Arch desktop acceptance tests and stable release
 
@@ -31,3 +31,6 @@ L07 evidence: native credential roundtrip (run 51696766073), case-sensitive impo
 L11/L13 evidence: run 51728805414 passed integrated FiveM resource/YMT generation and Linux AppImage packaging. In-game and Arch desktop acceptance remain L14.
 
 L10 evidence: run 51738104770 passed native texture encoding/decoding, tattoo overlay, shop metadata and resource generation on both platforms.
+
+L08 evidence: runs 51712858181, 51711395614 and 51748836363 passed synthetic YDD/YTD parsing and native import scanning, including metadata, case-sensitive directories, YLD and first-person associations. YLD is copied, not simulated. Real asset acceptance remains L14.
+L12 evidence: run 51748836363 passed the cross-platform CI suite, including native sidecar, desktop compilation and frontend regressions. Interactive Windows and Arch desktop acceptance are not established by CI.
