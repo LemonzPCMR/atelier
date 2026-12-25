@@ -140,6 +140,25 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
             throw new Exception("FiveM export fixture mismatch");
         if (!File.ReadAllBytes(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture^jbib_diff_000_a_uni.ytd")).SequenceEqual(File.ReadAllBytes(sourceTexture)))
             throw new Exception("FiveM texture export mismatch");
+        var tattooPlan = new Feelgood.Atelier.Sidecar.Engine.Build.BuildPlan
+        {
+            Options = new("fivem", "tatfixture", "tatfixture", true, 256, true),
+            Warnings = new(), Project = new("tatfixture", "Tattoo Fixture", new()),
+            Tattoos = new("tatfixture", new() { new(0, "tatfixture_tat_000", source,
+                "ZONE_TORSO", "ZONE_TORSO", "FACING_FRONT", "TYPE_TATTOO", "both",
+                "fixture_M", "fixture_F", "Fixture", "Fixture", 0, 0, 0, 1, 1, 0) }),
+            Parts = new() { new() { FolderName = "tatfixture", DlcName = "tatfixture",
+                Genders = new(), ReplaceGenders = new(), Files = new(),
+                AddonDrawableCount = 0, ReplaceDrawableCount = 0 } }
+        };
+        Feelgood.Atelier.Sidecar.Engine.Build.Targets.FivemBuilder.Build(tattooPlan, exportRoot, (_, _, _, _, _) => {});
+        var tattooRoot = Path.Combine(exportRoot, "tatfixture");
+        if (!File.Exists(Path.Combine(tattooRoot, "tatfixture_overlays.xml")) ||
+            !File.Exists(Path.Combine(tattooRoot, "shop_tattoo.meta")) ||
+            !File.Exists(Path.Combine(tattooRoot, "tattoos.json")) ||
+            Feelgood.Atelier.Sidecar.Parsing.YtdParser.Parse(File.ReadAllBytes(Path.Combine(tattooRoot, "stream", "tatfixture_tat_000.ytd"))).Count != 1)
+            throw new Exception("Tattoo export fixture mismatch");
+        Console.WriteLine("Tattoo resource generation passed");
         Console.WriteLine("FiveM resource and YMT generation passed");
     }
     finally { Directory.Delete(root, true); }
