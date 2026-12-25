@@ -615,7 +615,7 @@ public sealed class PedBodyService
     {
         lock (_gate)
         {
-            if (_cache != null && string.Equals(_cachePath, gtaPath, StringComparison.OrdinalIgnoreCase))
+            if (_cache != null && string.Equals(_cachePath, gtaPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal))
                 return _cache;
 
             // MANDATORY before any RPF access: extract the decryption keys
