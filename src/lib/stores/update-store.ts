@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { isTauri } from "@tauri-apps/api/core";
+import { isTauri, invoke } from "@tauri-apps/api/core";
 import { check, type Update } from "@tauri-apps/plugin-updater";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { toast } from "sonner";
@@ -75,6 +75,12 @@ export const useUpdateStore = create<UpdateState>((set, get) => ({
 
     set({ phase: "checking", error: null });
     try {
+      const device = await invoke<{ platform: string }>("get_device_info");
+      if (device.platform === "linux") {
+        set({ phase: "idle", available: null, _handle: null, error: null });
+        if (!notify) toast.info("Linux updates are distributed through release packages.");
+        return;
+      }
       const update = await check();
       if (!update) {
         set({ phase: "upToDate", available: null, _handle: null });
