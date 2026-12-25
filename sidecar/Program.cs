@@ -77,6 +77,22 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         var stats = Feelgood.Atelier.Sidecar.Parsing.YddParser.Parse(meshBytes);
         if (stats.Count != 1)
             throw new Exception("YDD drawable count mismatch");
+        var preview = Feelgood.Atelier.Sidecar.Engine.GlbBuilder.Build(meshBytes, null, null,
+            Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        if (preview.VertexCount != 3 || preview.PolyCount != 1)
+            throw new Exception("GLB geometry count mismatch");
+        var glb = preview.Glb;
+        if (glb.Length < 20 || System.Text.Encoding.ASCII.GetString(glb, 0, 4) != "glTF" ||
+            BitConverter.ToUInt32(glb, 4) != 2 || BitConverter.ToUInt32(glb, 8) != glb.Length)
+            throw new Exception("Invalid GLB header");
+        var jsonLength = checked((int)BitConverter.ToUInt32(glb, 12));
+        using var document = System.Text.Json.JsonDocument.Parse(glb.AsMemory(20, jsonLength));
+        var primitive = document.RootElement.GetProperty("meshes")[0].GetProperty("primitives")[0];
+        var accessors = document.RootElement.GetProperty("accessors");
+        if (accessors[primitive.GetProperty("attributes").GetProperty("POSITION").GetInt32()].GetProperty("count").GetInt32() != 3 ||
+            accessors[primitive.GetProperty("indices").GetInt32()].GetProperty("count").GetInt32() != 3)
+            throw new Exception("GLB accessor count mismatch");
+        Console.WriteLine("YDD to GLB preview conversion passed");
         var meshEntry = CodeWalker.GameFiles.RpfFile.CreateResourceFileEntry(ref meshBytes, 0);
         var loadedMesh = CodeWalker.GameFiles.RpfFile.GetFile<CodeWalker.GameFiles.YddFile>(
             meshEntry, CodeWalker.GameFiles.ResourceBuilder.Decompress(meshBytes));
