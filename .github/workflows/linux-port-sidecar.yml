@@ -1,7 +1,7 @@
 name: Cross-platform sidecar build
 on:
   push:
-    branches: [development/linux-port]
+    branches: [development/linux-port, development/linux-port-finish]
   workflow_dispatch:
 concurrency:
   group: linux-port-${{ github.ref }}
@@ -48,6 +48,17 @@ jobs:
       - run: bun install --frozen-lockfile
       - name: Compile native desktop without installer signing
         run: bun run tauri build --no-bundle
+      - name: Package Linux AppImage
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: bun run tauri bundle --bundles appimage
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: atelier-linux-appimage
+          path: src-tauri/target/release/bundle/appimage/*.AppImage
+          if-no-files-found: error
 
       - name: Linux native credential roundtrip
         if: runner.os == 'Linux'
