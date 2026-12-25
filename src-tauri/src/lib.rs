@@ -106,14 +106,16 @@ async fn open_log_window(app: tauri::AppHandle) -> Result<(), String> {
     .title("atelier")
     .inner_size(LOG_WINDOW_SIZE.0, LOG_WINDOW_SIZE.1)
     .min_inner_size(640.0, 320.0)
-    .decorations(false)
+    .decorations(cfg!(target_os = "linux"))
     .transparent(cfg!(target_os = "windows"));
 
     // Dock it BESIDE the main window (right, else left if that would leave the
     // monitor) so build progress is readable next to the build dialog. Only on
     // creation — a window the user moved keeps its place when re-focused.
+    if !(cfg!(target_os = "linux") && std::env::var_os("WAYLAND_DISPLAY").is_some()) {
     if let Some((x, y)) = beside_main_window(&app) {
         builder = builder.position(x, y);
+    }
     }
 
     let window = builder.build().map_err(|e| e.to_string())?;
