@@ -113,6 +113,8 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
         var exportRoot = Path.Combine(root, "Export");
         var sourceMesh = Path.Combine(root, "fixture.ydd");
         File.WriteAllBytes(sourceMesh, mesh.Save());
+        var sourceTexture = Path.Combine(root, "fixture.ytd");
+        File.WriteAllBytes(sourceTexture, Feelgood.Atelier.Sidecar.Engine.Build.TattooTextureBuilder.BuildYtd(source, "fixture", 8, "BC3"));
         var gender = new Feelgood.Atelier.Sidecar.Engine.Build.BuildPlanGender
         {
             Gender = "female", PedName = "mp_f_freemode_01", GenderLetter = "f", DlcName = "fixture",
@@ -126,7 +128,8 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
             Parts = new() { new() {
                 FolderName = "fixture", DlcName = "fixture", Genders = new() { gender },
                 ReplaceGenders = new(), AddonDrawableCount = 1, ReplaceDrawableCount = 0,
-                Files = new() { new(sourceMesh, "mp_f_freemode_01_fixture^jbib_000_u.ydd", "jbib_000_u.ydd", "female", false, false, Feelgood.Atelier.Sidecar.Engine.Build.PlanFileKind.Ydd) }
+                Files = new() { new(sourceMesh, "mp_f_freemode_01_fixture^jbib_000_u.ydd", "jbib_000_u.ydd", "female", false, false, Feelgood.Atelier.Sidecar.Engine.Build.PlanFileKind.Ydd),
+                    new(sourceTexture, "mp_f_freemode_01_fixture^jbib_diff_000_a_uni.ytd", "jbib_diff_000_a_uni.ytd", "female", false, false, Feelgood.Atelier.Sidecar.Engine.Build.PlanFileKind.Ytd) }
             } }
         };
         Feelgood.Atelier.Sidecar.Engine.Build.Targets.FivemBuilder.Build(plan, exportRoot, (_, _, _, _, _) => {});
@@ -135,6 +138,8 @@ if (args.Length == 1 && args[0] == "--selftest-rpf")
             !File.Exists(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture.ymt")) ||
             !File.ReadAllBytes(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture^jbib_000_u.ydd")).SequenceEqual(File.ReadAllBytes(sourceMesh)))
             throw new Exception("FiveM export fixture mismatch");
+        if (!File.ReadAllBytes(Path.Combine(resourceRoot, "stream", "mp_f_freemode_01_fixture^jbib_diff_000_a_uni.ytd")).SequenceEqual(File.ReadAllBytes(sourceTexture)))
+            throw new Exception("FiveM texture export mismatch");
         Console.WriteLine("FiveM resource and YMT generation passed");
     }
     finally { Directory.Delete(root, true); }
