@@ -12,6 +12,7 @@ import urllib.request
 import urllib.error
 
 binary = pathlib.Path(sys.argv[1]).resolve()
+subprocess.run([str(binary), '--selftest-rpf'], check=True, timeout=60)
 env = dict(os.environ, FG_SIDECAR_TOKEN=secrets.token_hex(32))
 env.pop('FG_SIDECAR_DEV_PORT', None)
 env.pop('FG_SIDECAR_PARENT_PID', None)
