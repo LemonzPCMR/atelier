@@ -116,7 +116,7 @@ public sealed class PedBodyService
     {
         lock (_gate)
         {
-            if (string.Equals(_prewarmPath, gtaPath, StringComparison.OrdinalIgnoreCase)) return;
+            if (string.Equals(_prewarmPath, gtaPath, OperatingSystem.IsWindows() ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal)) return;
             _prewarmPath = gtaPath;
             IsPrewarmed = false;
         }
