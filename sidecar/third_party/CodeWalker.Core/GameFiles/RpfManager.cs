@@ -37,8 +37,10 @@ namespace CodeWalker.GameFiles
             UpdateStatus = updateStatus;
             ErrorLog = errorLog;
 
+            // CodeWalker targets .NET Standard 2.0; GetRelativePath is unavailable.
+            string root = System.IO.Path.GetFullPath(folder).TrimEnd(System.IO.Path.DirectorySeparatorChar, System.IO.Path.AltDirectorySeparatorChar) + System.IO.Path.DirectorySeparatorChar;
             var sopt = rootOnly ? SearchOption.TopDirectoryOnly : SearchOption.AllDirectories;
-            string[] allfiles = Directory.EnumerateFiles(folder, "*", sopt)
+            string[] allfiles = Directory.EnumerateFiles(root, "*", sopt)
                 .Where(path => string.Equals(System.IO.Path.GetExtension(path), ".rpf", StringComparison.OrdinalIgnoreCase))
                 .ToArray();
 
@@ -57,7 +59,7 @@ namespace CodeWalker.GameFiles
             {
                 try
                 {
-                    RpfFile rf = new RpfFile(rpfpath, System.IO.Path.GetRelativePath(folder, rpfpath).Replace('/', '\\'));
+                    RpfFile rf = new RpfFile(rpfpath, rpfpath.Substring(root.Length).Replace('/', '\\'));
 
                     if (ExcludePaths != null)
                     {
