@@ -342,8 +342,9 @@ public static class ImportScanner
                 var stem = fileName[..^".yld".Length];
 
                 // Prefer the exact ydd twin (same name, .yld extension), then slot+number.
-                var owner = candidates.FirstOrDefault(c =>
-                        string.Equals(Path.GetFileNameWithoutExtension(c.Path), stem, StringComparison.OrdinalIgnoreCase));
+                var exactOwners = candidates.Where(c =>
+                        string.Equals(Path.GetFileNameWithoutExtension(c.Path), stem, StringComparison.OrdinalIgnoreCase)).ToList();
+                var owner = exactOwners.Count == 1 ? exactOwners[0] : null;
                 if (owner == null)
                 {
                     var (prefix, baseName) = SplitPedPrefix(fileName);
@@ -504,7 +505,11 @@ public static class ImportScanner
             ? value.GetString()
             : null;
 
-    private static string? FindFile(List<string> files, string fileName) =>
-        files.FirstOrDefault(f =>
-            string.Equals(Path.GetFileName(f), fileName, StringComparison.OrdinalIgnoreCase));
+    private static string? FindFile(List<string> files, string fileName)
+    {
+        var exact = files.FirstOrDefault(f => string.Equals(Path.GetFileName(f), fileName, StringComparison.Ordinal));
+        if (exact != null) return exact;
+        var matches = files.Where(f => string.Equals(Path.GetFileName(f), fileName, StringComparison.OrdinalIgnoreCase)).Take(2).ToList();
+        return matches.Count == 1 ? matches[0] : null;
+    }
 }
