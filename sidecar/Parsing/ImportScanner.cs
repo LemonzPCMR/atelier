@@ -238,7 +238,7 @@ public static class ImportScanner
                 var yddName = GetString(drawable, "exportYddName");
                 if (string.IsNullOrWhiteSpace(yddName)) continue;
                 var yddPath = FindFile(files, yddName);
-                if (yddPath == null) continue;
+                if (yddPath == null || consumed.Contains(yddPath)) continue;
 
                 int? drawableId = drawable.TryGetProperty("drawableId", out var idEl) &&
                     idEl.ValueKind == JsonValueKind.Number && idEl.TryGetInt32(out var id) ? id : null;
@@ -273,6 +273,8 @@ public static class ImportScanner
                 consumed.Add(yddPath);
                 var alternate = FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + "_1.ydd");
                 if (alternate != null) consumed.Add(alternate);
+                var physics = FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + ".yld");
+                if (physics != null) consumed.Add(physics);
                 entries.Add(new ImportScanEntry(
                     yddPath,
                     GuessGender(yddPath, root),
@@ -280,9 +282,9 @@ public static class ImportScanner
                     slot,
                     drawableId,
                     textures,
-                    YldPath: FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + ".yld"),
+                    YldPath: physics,
                     Confidence: "high",
-                    FirstPersonPath: FindFile(files, Path.GetFileNameWithoutExtension(yddPath) + "_1.ydd")));
+                    FirstPersonPath: alternate));
             }
         }
     }
