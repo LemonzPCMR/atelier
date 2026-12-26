@@ -1,6 +1,5 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
-import { openUrl as openInBrowser } from "@tauri-apps/plugin-opener";
 import { log } from "@/lib/log";
 import i18n from "@/lib/i18n";
 import {
@@ -286,7 +285,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         const loginUrl = discordStartUrl(apiUrl, redirectUri);
         set({ loginUrl });
         try {
-          await openInBrowser(loginUrl);
+          await invoke("open_auth_browser", { url: loginUrl });
         } catch {
           log.warn("Authentication browser launch failed; manual URL available");
         }
