@@ -34,6 +34,15 @@ import {
 
 const LOGIN_TIMEOUT_MS = 5 * 60 * 1000;
 
+function validateApiUrl(value: string): string {
+  const normalized = value.trim().replace(/\/+$/, "") || DEFAULT_API_URL;
+  const url = new URL(normalized);
+  if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) {
+    throw new Error("Invalid API server address");
+  }
+  return normalized;
+}
+
 /**
  * Loopback success page (shown in the browser after Discord login) — same look
  * as the app login + the API pages: hero video backdrop under a gradient veil,
@@ -220,8 +229,16 @@ export const useAuthStore = create<AuthState>((set, get) => {
       log.info("Authentication started");
       let port: number | null = null;
       const cleanups: Array<() => void> = [];
+      let disposed = false;
+      const trackListener = (unlisten: () => void) => {
+        if (disposed) unlisten();
+        else cleanups.push(unlisten);
+      };
       try {
-        port = await startOauthServer({ response: oauthResponseHtml(get().apiUrl) });
+        stage = "server-address";
+        const apiUrl = validateApiUrl(get().apiUrl);
+        stage = "callback-server";
+        port = await startOauthServer({ response: oauthResponseHtml(apiUrl) });
         log.info("Authentication callback server started");
         stage = "callback-listeners";
         const redirectUri = `http://127.0.0.1:${port}/callback`;
@@ -254,11 +271,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
             } catch (e) {
               reject(e instanceof Error ? e : new Error(String(e)));
             }
-          }).then((unlisten) => cleanups.push(unlisten));
+          }).then(trackListener);
 
-          const invalidListener = onOauthInvalidUrl((err) => reject(new Error(err))).then((unlisten) =>
-            cleanups.push(unlisten),
-          );
+          const invalidListener = onOauthInvalidUrl((err) => reject(new Error(err))).then(trackListener);
 
           registerListeners = Promise.all([urlListener, invalidListener]);
         });
@@ -268,7 +283,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         await registerListeners!;
         stage = "browser-launch";
         log.info("Authentication opening browser");
-        const loginUrl = discordStartUrl(get().apiUrl, redirectUri);
+        const loginUrl = discordStartUrl(apiUrl, redirectUri);
         set({ loginUrl });
         try {
           await openInBrowser(loginUrl);
@@ -305,6 +320,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
       } finally {
         cancelPendingLogin = null;
         set({ loginUrl: null });
+        disposed = true;
         cleanups.forEach((fn) => fn());
         if (port !== null) {
           cancelOauthServer(port).catch(() => {});
@@ -321,7 +337,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
 
     setApiUrl: async (url: string) => {
-      const normalized = url.trim().replace(/\/+$/, "") || DEFAULT_API_URL;
+      const normalized = validateApiUrl(url);
       await persistApiUrl(normalized);
       set({ apiUrl: normalized });
     },
