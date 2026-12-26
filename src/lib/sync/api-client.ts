@@ -42,6 +42,7 @@
  */
 
 import i18n from "@/lib/i18n";
+import { log } from "@/lib/log";
 import type { SlotId } from "@/lib/gta/components";
 import type {
   DrawableFlags,
@@ -222,8 +223,11 @@ export async function checkApiHealth(apiUrl: string): Promise<{ version: string 
   const timer = setTimeout(() => ctrl.abort(), 5000);
   let res: Response;
   try {
+    log.info("API health request", { origin: new URL(base).origin, webviewOrigin: globalThis.location?.origin ?? "non-webview" });
     res = await fetch(`${base}/health`, { method: "GET", signal: ctrl.signal });
+    log.info("API health response", { status: res.status });
   } catch (e) {
+    log.warn("API health transport failure", { name: e instanceof Error ? e.name : "unknown", message: e instanceof Error ? e.message : "unknown" });
     throw new Error(
       ctrl.signal.aborted
         ? i18n.t("sync:api.healthTimeout")
