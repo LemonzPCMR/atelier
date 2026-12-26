@@ -142,7 +142,9 @@ function ApiUrlAdvanced() {
             size="sm"
             className="h-8"
             onClick={() => {
-              void setApiUrl(value).then(() => toast.success(t("apiUrlSaved")));
+              void setApiUrl(value)
+                .then(() => toast.success(t("apiUrlSaved")))
+                .catch(() => toast.error(t("invalidApiUrl", { defaultValue: "Enter a valid HTTP or HTTPS server address." })));
             }}
           >
             {t("common:save")}
