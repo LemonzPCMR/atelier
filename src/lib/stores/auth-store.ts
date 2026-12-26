@@ -4,6 +4,7 @@ import { log } from "@/lib/log";
 import i18n from "@/lib/i18n";
 import {
   clearPresence,
+  checkApiHealth,
   configureApiClient,
   discordStartUrl,
   exchangeDeviceCode,
@@ -236,6 +237,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
       try {
         stage = "server-address";
         const apiUrl = validateApiUrl(get().apiUrl);
+        stage = "server-health";
+        log.info("Authentication checking API health");
+        await checkApiHealth(apiUrl);
         stage = "callback-server";
         port = await startOauthServer({ response: oauthResponseHtml(apiUrl) });
         log.info("Authentication callback server started");
