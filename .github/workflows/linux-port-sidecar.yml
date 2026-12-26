@@ -79,6 +79,7 @@ jobs:
           bun run selftest:project
           bun run selftest:menyoo
           bun run selftest:logs
+          bun run selftest:auth
       - name: Linux desktop startup smoke test
         if: runner.os == 'Linux'
         run: dbus-run-session -- xvfb-run -a bash -c 'timeout 30s src-tauri/target/release/atelier > desktop-smoke.log 2>&1; status=$?; cat desktop-smoke.log; test "$status" -eq 124'
