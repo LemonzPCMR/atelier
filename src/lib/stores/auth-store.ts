@@ -119,6 +119,8 @@ interface AuthState {
   /** Loads persisted settings + tries a silent refresh. Call once on startup. */
   bootstrap: () => Promise<void>;
   login: () => Promise<void>;
+  loginUrl: string | null;
+  cancelLogin: () => void;
   logout: () => Promise<void>;
   setApiUrl: (url: string) => Promise<void>;
   /** Persists + applies the app mode (solo ⇄ cloud). Switching is instant. */
@@ -154,7 +156,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
     },
   });
 
+  let cancelPendingLogin: (() => void) | null = null;
   return {
+    loginUrl: null,
+    cancelLogin: () => cancelPendingLogin?.(),
     status: "loggedOut",
     loginPhase: "idle",
     bootstrapping: true,
@@ -208,7 +213,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     login: async () => {
       if (get().status === "loggingIn") return;
-      set({ status: "loggingIn", loginPhase: "connecting" });
+      set({ status: "loggingIn", loginPhase: "connecting", loginUrl: null });
+      let cancelled = false;
 
       let stage = "callback-server";
       log.info("Authentication started");
@@ -224,6 +230,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
         let registerListeners: Promise<unknown>;
         const codePromise = new Promise<string>((resolve, reject) => {
+          cancelPendingLogin = () => { cancelled = true; reject(new Error("Login cancelled")); };
           const timeout = setTimeout(
             () => reject(new Error(i18n.t("sync:auth.loginTimeout"))),
             LOGIN_TIMEOUT_MS,
@@ -261,10 +268,18 @@ export const useAuthStore = create<AuthState>((set, get) => {
         await registerListeners!;
         stage = "browser-launch";
         log.info("Authentication opening browser");
-        await openInBrowser(discordStartUrl(get().apiUrl, redirectUri));
+        const loginUrl = discordStartUrl(get().apiUrl, redirectUri);
+        set({ loginUrl });
+        try {
+          await openInBrowser(loginUrl);
+        } catch {
+          log.warn("Authentication browser launch failed; manual URL available");
+        }
         stage = "callback";
         log.info("Authentication waiting for callback");
         const code = await codePromise;
+        cancelPendingLogin = null;
+        set({ loginUrl: null });
         stage = "token-exchange";
         log.info("Authentication callback received");
         // Code received — exchange it for tokens.
@@ -286,8 +301,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
       } catch (e) {
         log.warn("Authentication failed", { stage });
         set({ status: "loggedOut", loginPhase: "idle" });
-        throw e;
+        if (!cancelled) throw e;
       } finally {
+        cancelPendingLogin = null;
+        set({ loginUrl: null });
         cleanups.forEach((fn) => fn());
         if (port !== null) {
           cancelOauthServer(port).catch(() => {});
