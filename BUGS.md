@@ -36,3 +36,5 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 - Import UI truncates warnings to three; folder scanner can silently ignore unmatched YLDs. Provide complete report.
 - Only one first-person companion is represented; higher alternations are deliberately unsupported. Document rather than expand Linux port scope.
 - User retest of correctly named and paired assets passed; no confirmed Linux import regression.
+
+- CI retry: workflows re-enabled after fork workflow suspension; trigger a fresh cross-platform build for authentication verification.
