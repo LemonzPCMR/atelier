@@ -269,6 +269,17 @@ pub fn run() {
             event: tauri::WindowEvent::Destroyed,
             ..
         } => {
+            if label == "main" {
+                tracing::info!("main window destroyed — closing secondary windows");
+                for (name, window) in app_handle.webview_windows() {
+                    if name != "main" {
+                        if let Err(error) = window.destroy() {
+                            tracing::warn!(%name, %error, "secondary window destruction failed");
+                        }
+                    }
+                }
+                app_handle.exit(0);
+            }
             if let Some(stream) = app_handle.try_state::<std::sync::Arc<logging::LogStream>>() {
                 stream.unsubscribe(&label);
             }
