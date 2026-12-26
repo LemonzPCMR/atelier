@@ -45,3 +45,6 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 ### BUG-008 — Authentication backend unavailable
 - Default API URL is http://127.0.0.1:3095; desktop curl returned connection refused. OAuth callback and sidecar listeners are separate services.
 - Determine supported deployment and production API address from upstream. Do not invent a server address or embed credentials. Cloud authentication remains blocked until a reachable configured backend is available.
+
+- Upstream documentation verified: https://github.com/grandTheftAtelier/atelier-api/blob/master/README.md. Backend is separately deployed (Bun + MongoDB); real Discord credentials are server-side. GET /health and /health/ready are documented probes. Development-only ATELIER_DEV_FAKE_AUTH supports callback/exchange testing without Discord credentials. No public production origin established. Do not enable fake auth in production.
+- Host opener patch passed CI: https://github.com/LemonzPCMR/atelier/actions/runs/51884444813; desktop retest pending.
