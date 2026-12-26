@@ -20,7 +20,7 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 - Impact: refresh tokens may be stored without OS keychain protection when Secret Service is unavailable.
 - Status: deferred security review; native keychain roundtrip passed CI. Resolve before stable release.
 
-### BUG-004 — Authentication browser launch failure on Linux AppImage
+### BUG-004 — Authentication browser launch failure on Linux AppImage (resolved on tested desktop)
 - Reported on KDE Wayland with LD_PRELOAD workaround. Root cause not confirmed.
 - Native opener migration, listener ordering and stage logging implemented in 01df401a80ef3739705ce838c4f8a1cbb0f64128; runtime verification pending.
 - Manual URL fallback and cancellation implemented; CI run 51880813020 passed.
@@ -48,3 +48,5 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 
 - Upstream documentation verified: https://github.com/grandTheftAtelier/atelier-api/blob/master/README.md. Backend is separately deployed (Bun + MongoDB); real Discord credentials are server-side. GET /health and /health/ready are documented probes. Development-only ATELIER_DEV_FAKE_AUTH supports callback/exchange testing without Discord credentials. No public production origin established. Do not enable fake auth in production.
 - Host opener patch passed CI: https://github.com/LemonzPCMR/atelier/actions/runs/51884444813; desktop retest pending.
+
+- BUG-004 runtime verification: KDE Wayland AppImage host launcher opened Firefox automatically on two consecutive attempts; launcher exited successfully both times. Browser-launch regression resolved on tested desktop. BUG-008 remains open: backend unavailable, callback and token exchange not verified.
