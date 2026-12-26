@@ -42,3 +42,12 @@ export function startAuthFixture() {
   }});
   return {url:server.url.origin,stop:()=>server.stop(true)};
 }
+
+// Explicit local-only entry point for desktop acceptance testing.
+if (import.meta.main) {
+  const fixture = startAuthFixture();
+  console.log("Temporary authentication fixture: " + fixture.url);
+  console.log("Synthetic accounts only. Press Ctrl+C to stop.");
+  process.on("SIGINT", () => { fixture.stop(); process.exit(0); });
+  process.on("SIGTERM", () => { fixture.stop(); process.exit(0); });
+}
