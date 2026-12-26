@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { invoke } from "@tauri-apps/api/core";
-import { open as openInBrowser } from "@tauri-apps/plugin-shell";
+import { openUrl as openInBrowser } from "@tauri-apps/plugin-opener";
+import { log } from "@/lib/log";
 import i18n from "@/lib/i18n";
 import {
   clearPresence,
@@ -209,22 +210,27 @@ export const useAuthStore = create<AuthState>((set, get) => {
       if (get().status === "loggingIn") return;
       set({ status: "loggingIn", loginPhase: "connecting" });
 
+      let stage = "callback-server";
+      log.info("Authentication started");
       let port: number | null = null;
       const cleanups: Array<() => void> = [];
       try {
         port = await startOauthServer({ response: oauthResponseHtml(get().apiUrl) });
+        log.info("Authentication callback server started");
+        stage = "callback-listeners";
         const redirectUri = `http://127.0.0.1:${port}/callback`;
         // Browser is about to open — we now wait for the user to authorize.
         set({ loginPhase: "awaiting" });
 
-        const code = await new Promise<string>((resolve, reject) => {
+        let registerListeners: Promise<unknown>;
+        const codePromise = new Promise<string>((resolve, reject) => {
           const timeout = setTimeout(
             () => reject(new Error(i18n.t("sync:auth.loginTimeout"))),
             LOGIN_TIMEOUT_MS,
           );
           cleanups.push(() => clearTimeout(timeout));
 
-          onOauthUrl((url) => {
+          const urlListener = onOauthUrl((url) => {
             try {
               const parsed = new URL(url);
               const code = parsed.searchParams.get("code");
@@ -243,18 +249,31 @@ export const useAuthStore = create<AuthState>((set, get) => {
             }
           }).then((unlisten) => cleanups.push(unlisten));
 
-          onOauthInvalidUrl((err) => reject(new Error(err))).then((unlisten) =>
+          const invalidListener = onOauthInvalidUrl((err) => reject(new Error(err))).then((unlisten) =>
             cleanups.push(unlisten),
           );
 
-          openInBrowser(discordStartUrl(get().apiUrl, redirectUri)).catch(reject);
+          registerListeners = Promise.all([urlListener, invalidListener]);
         });
 
+        // Attach a rejection handler while awaiting native listener registration.
+        void codePromise.catch(() => {});
+        await registerListeners!;
+        stage = "browser-launch";
+        log.info("Authentication opening browser");
+        await openInBrowser(discordStartUrl(get().apiUrl, redirectUri));
+        stage = "callback";
+        log.info("Authentication waiting for callback");
+        const code = await codePromise;
+        stage = "token-exchange";
+        log.info("Authentication callback received");
         // Code received — exchange it for tokens.
         set({ loginPhase: "exchanging" });
         const device = await getDeviceMeta();
         const tokens = await exchangeDeviceCode({ code, redirectUri, device });
+        stage = "credential-storage";
         await setRefreshToken(tokens.refreshToken);
+        log.info("Authentication completed");
         // Hold on "success" briefly so the checkmark animates before the gate
         // swaps the card (status flip unmounts the login card).
         set({
@@ -265,6 +284,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         await new Promise((resolve) => setTimeout(resolve, 850));
         set({ status: "loggedIn", loginPhase: "idle" });
       } catch (e) {
+        log.warn("Authentication failed", { stage });
         set({ status: "loggedOut", loginPhase: "idle" });
         throw e;
       } finally {
