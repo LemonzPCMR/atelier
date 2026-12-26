@@ -65,6 +65,52 @@ mod gta_detection_tests {
     }
 }
 
+
+/// Launch the host browser without passing AppImage libraries to host programs.
+#[tauri::command]
+async fn open_auth_browser(app: tauri::AppHandle, url: String) -> Result<(), String> {
+    let parsed = tauri::Url::parse(&url).map_err(|_| "Invalid login URL".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") || parsed.host_str().is_none()
+        || !parsed.username().is_empty() || parsed.password().is_some() {
+        return Err("Invalid login URL".into());
+    }
+    #[cfg(target_os = "linux")]
+    if let Some(appdir) = std::env::var_os("APPDIR") {
+        let root = std::path::PathBuf::from(appdir);
+        let mut command = std::process::Command::new("/usr/bin/xdg-open");
+        command.arg(parsed.as_str());
+        for key in ["PATH", "LD_LIBRARY_PATH", "XDG_DATA_DIRS", "QT_PLUGIN_PATH"] {
+            if let Some(value) = std::env::var_os(key) {
+                let paths: Vec<_> = std::env::split_paths(&value)
+                    .filter(|path| !path.starts_with(&root) && path.is_absolute()).collect();
+                if paths.is_empty() { command.env_remove(key); }
+                else if let Ok(value) = std::env::join_paths(paths) { command.env(key, value); }
+            }
+        }
+        for key in ["LD_PRELOAD", "GTK_PATH", "GTK_EXE_PREFIX", "GTK_DATA_PREFIX",
+            "GIO_EXTRA_MODULES", "GIO_MODULE_DIR", "GSETTINGS_SCHEMA_DIR",
+            "GDK_PIXBUF_MODULE_FILE", "GDK_PIXBUF_MODULEDIR", "GDK_BACKEND",
+            "GTK_THEME", "APPDIR", "APPIMAGE", "ARGV0"] {
+            command.env_remove(key);
+        }
+        // Do not log the URL or child output: it contains OAuth callback details.
+        command.stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null()).stderr(std::process::Stdio::null());
+        let mut child = command.spawn().map_err(|e| format!("Host URL launcher failed: {e}"))?;
+        tauri::async_runtime::spawn_blocking(move || {
+            match child.wait() {
+                Ok(status) if status.success() => tracing::info!("host URL launcher exited successfully"),
+                Ok(status) => tracing::warn!(%status, "host URL launcher failed"),
+                Err(error) => tracing::warn!(%error, "host URL launcher wait failed"),
+            }
+        });
+        tracing::info!("host URL launcher started with sanitized AppImage environment");
+        return Ok(());
+    }
+    use tauri_plugin_opener::OpenerExt;
+    app.opener().open_url(parsed.as_str(), None::<&str>).map_err(|e| e.to_string())
+}
+
 /// Basic device metadata used for the auth device-exchange payload.
 #[tauri::command]
 fn get_device_info(app: tauri::AppHandle) -> DeviceInfo {
@@ -217,6 +263,7 @@ pub fn run() {
             sidecar::get_sidecar_info,
             sidecar::restart_sidecar,
             get_device_info,
+            open_auth_browser,
             suggest_gta_path,
             frontend_log,
             get_log_dir,
