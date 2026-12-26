@@ -19,3 +19,20 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 - Keychain failures fall back to settings-store token persistence, including native desktop failures rather than only browser development.
 - Impact: refresh tokens may be stored without OS keychain protection when Secret Service is unavailable.
 - Status: deferred security review; native keychain roundtrip passed CI. Resolve before stable release.
+
+### BUG-004 — Authentication browser launch failure on Linux AppImage
+- Reported on KDE Wayland with LD_PRELOAD workaround. Root cause not confirmed.
+- Native opener migration, listener ordering and stage logging implemented in 01df401a80ef3739705ce838c4f8a1cbb0f64128; runtime verification pending.
+- Manual URL fallback, cancellation and server configuration validation remain open.
+
+### BUG-005 — AppImage WebKit graphics failures
+- Startup EGL_BAD_PARAMETER requires system Wayland client preload. Shutdown SIGABRT stack includes Mesa Gallium and TLS deallocation; cause not confirmed.
+- Investigate bundled/system library compatibility and native packaging.
+
+### BUG-006 — Desktop window lifecycle
+- Duplicate native/custom decorations; closing main window can leave log window open. Close owned windows with main window and verify both platforms.
+
+### BUG-007 — Import diagnostics and alternation limits
+- Import UI truncates warnings to three; folder scanner can silently ignore unmatched YLDs. Provide complete report.
+- Only one first-person companion is represented; higher alternations are deliberately unsupported. Document rather than expand Linux port scope.
+- User retest of correctly named and paired assets passed; no confirmed Linux import regression.
