@@ -110,14 +110,14 @@ export function GateShell({ children }: { children: React.ReactNode }) {
   );
 }
 
-function ApiUrlAdvanced() {
+function ApiUrlAdvanced({ value, setValue, save, saving }: {
+  value: string;
+  setValue: (value: string) => void;
+  save: () => Promise<void>;
+  saving: boolean;
+}) {
   const { t } = useTranslation("login");
-  const apiUrl = useAuthStore((s) => s.apiUrl);
-  const setApiUrl = useAuthStore((s) => s.setApiUrl);
-  const [value, setValue] = useState(apiUrl);
   const [open, setOpen] = useState(false);
-
-  useEffect(() => setValue(apiUrl), [apiUrl]);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
@@ -132,6 +132,7 @@ function ApiUrlAdvanced() {
         <div className="mt-1.5 flex gap-2">
           <Input
             id="gate-api-url"
+            disabled={saving}
             value={value}
             onChange={(e) => setValue(e.target.value)}
             placeholder="http://127.0.0.1:3095"
@@ -141,8 +142,9 @@ function ApiUrlAdvanced() {
             variant="outline"
             size="sm"
             className="h-8"
+            disabled={saving}
             onClick={() => {
-              void setApiUrl(value)
+              void save()
                 .then(() => toast.success(t("apiUrlSaved")))
                 .catch(() => toast.error(t("invalidApiUrl", { defaultValue: "Enter a valid HTTP or HTTPS server address." })));
             }}
@@ -160,6 +162,27 @@ function LoginCard() {
   const loginPhase = useAuthStore((s) => s.loginPhase);
   const login = useAuthStore((s) => s.login);
   const busy = loginPhase !== "idle";
+  const apiUrl = useAuthStore((s) => s.apiUrl);
+  const setApiUrl = useAuthStore((s) => s.setApiUrl);
+  const [value, setValue] = useState(apiUrl);
+  const [saving, setSaving] = useState(false);
+  useEffect(() => setValue(apiUrl), [apiUrl]);
+
+  async function save() {
+    if (value === apiUrl) return;
+    setSaving(true);
+    try {
+      await setApiUrl(value);
+      setValue(useAuthStore.getState().apiUrl);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function signIn() {
+    await save();
+    await login();
+  }
   const loginUrl = useAuthStore((s) => s.loginUrl);
   const cancelLogin = useAuthStore((s) => s.cancelLogin);
 
@@ -183,8 +206,9 @@ function LoginCard() {
       ) : (
         <Button
           className="mt-6 h-11 w-full bg-brand text-white hover:bg-brand-hover"
+          disabled={saving}
           onClick={() => {
-            login().catch((e: unknown) => {
+            signIn().catch((e: unknown) => {
               toast.error(t("signInFailed"), {
                 description: e instanceof Error ? e.message : String(e),
               });
@@ -196,7 +220,7 @@ function LoginCard() {
       )}
 
       <div className="mt-6 border-t border-line pt-4">
-        {!busy && <ApiUrlAdvanced />}
+        {!busy && <ApiUrlAdvanced value={value} setValue={setValue} save={save} saving={saving} />}
       </div>
 
       <div className="mt-4 flex flex-col items-center gap-1">
@@ -204,7 +228,7 @@ function LoginCard() {
           variant="ghost"
           size="sm"
           className="text-grey hover:text-foreground"
-          disabled={busy}
+          disabled={busy || saving}
           onClick={() => useAuthStore.getState().setAppMode("solo")}
         >
           {t("soloOption")}
