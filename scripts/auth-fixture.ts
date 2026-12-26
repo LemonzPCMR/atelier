@@ -12,7 +12,10 @@ export function startAuthFixture() {
   }
   const server = Bun.serve({hostname:"127.0.0.1",port:0,async fetch(req) {
     const url = new URL(req.url);
-    const json = (data: unknown, status=200) => Response.json(data,{status});
+    console.log("[auth fixture]", req.method, url.pathname);
+    if (req.method === "OPTIONS") return new Response(null, {status:204,headers:{"access-control-allow-origin":"*","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type, authorization"}});
+    if (req.method === "GET" && url.pathname === "/") return new Response("Atelier local test backend is running. Configure this origin in Atelier; do not log in here directly.");
+    const json = (data: unknown, status=200) => Response.json(data,{status,headers:{"access-control-allow-origin":"*"}});
     const error = (status=400) => json({error:"fixture request rejected"},status);
     if(req.method==="GET" && url.pathname==="/health") return json({ok:true,service:"atelier-api",version:"fixture"});
     if(req.method==="GET" && url.pathname==="/api/v1/auth/discord/start") {
