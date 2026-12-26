@@ -144,7 +144,7 @@ async function getDeviceMeta(): Promise<DeviceMeta> {
   } catch {
     return {
       name: i18n.t("sync:auth.unknownDevice"),
-      platform: "windows",
+      platform: /Linux/i.test(navigator.userAgent) ? "linux" : /Windows/i.test(navigator.userAgent) ? "windows" : "unknown",
       appVersion: "0.0.0",
     };
   }
@@ -224,6 +224,8 @@ export const useAuthStore = create<AuthState>((set, get) => {
       if (get().status === "loggingIn") return;
       set({ status: "loggingIn", loginPhase: "connecting", loginUrl: null });
       let cancelled = false;
+      cancelPendingLogin = () => { cancelled = true; };
+      const checkCancelled = () => { if (cancelled) throw new Error("Login cancelled"); };
 
       let stage = "callback-server";
       log.info("Authentication started");
@@ -240,8 +242,10 @@ export const useAuthStore = create<AuthState>((set, get) => {
         stage = "server-health";
         log.info("Authentication checking API health");
         await checkApiHealth(apiUrl);
+        checkCancelled();
         stage = "callback-server";
         port = await startOauthServer({ response: oauthResponseHtml(apiUrl) });
+        checkCancelled();
         log.info("Authentication callback server started");
         stage = "callback-listeners";
         const redirectUri = `http://127.0.0.1:${port}/callback`;
@@ -284,6 +288,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         // Attach a rejection handler while awaiting native listener registration.
         void codePromise.catch(() => {});
         await registerListeners!;
+        checkCancelled();
         stage = "browser-launch";
         log.info("Authentication opening browser");
         const loginUrl = discordStartUrl(apiUrl, redirectUri);
@@ -296,6 +301,7 @@ export const useAuthStore = create<AuthState>((set, get) => {
         stage = "callback";
         log.info("Authentication waiting for callback");
         const code = await codePromise;
+        checkCancelled();
         cancelPendingLogin = null;
         set({ loginUrl: null });
         stage = "token-exchange";
