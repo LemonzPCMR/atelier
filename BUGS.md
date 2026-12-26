@@ -23,7 +23,9 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 ### BUG-004 — Authentication browser launch failure on Linux AppImage
 - Reported on KDE Wayland with LD_PRELOAD workaround. Root cause not confirmed.
 - Native opener migration, listener ordering and stage logging implemented in 01df401a80ef3739705ce838c4f8a1cbb0f64128; runtime verification pending.
-- Manual URL fallback, cancellation and server configuration validation remain open.
+- Manual URL fallback and cancellation implemented; CI run 51880813020 passed.
+- Server address validation and late listener cleanup implemented; CI and desktop authentication verification pending.
+- AppImage browser launch root cause remains unconfirmed.
 
 ### BUG-005 — AppImage WebKit graphics failures
 - Startup EGL_BAD_PARAMETER requires system Wayland client preload. Shutdown SIGABRT stack includes Mesa Gallium and TLS deallocation; cause not confirmed.
