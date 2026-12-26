@@ -1,6 +1,6 @@
 // Test-only backend. Never deploy or use real credentials.
 import { randomUUID } from "node:crypto";
-export function startAuthFixture() {
+export function startAuthFixture(port = 0) {
   const codes = new Map<string,string>();
   const refresh = new Set<string>();
   const access = new Set<string>();
@@ -10,7 +10,7 @@ export function startAuthFixture() {
     access.add(accessToken); refresh.add(refreshToken);
     return {accessToken, refreshToken, user};
   }
-  const server = Bun.serve({hostname:"127.0.0.1",port:0,async fetch(req) {
+  const server = Bun.serve({hostname:"127.0.0.1",port,async fetch(req) {
     const url = new URL(req.url);
     console.log("[auth fixture]", req.method, url.pathname);
     if (req.method === "OPTIONS") return new Response(null, {status:204,headers:{"access-control-allow-origin":"*","access-control-allow-methods":"GET, POST, OPTIONS","access-control-allow-headers":"content-type, authorization"}});
@@ -48,7 +48,7 @@ export function startAuthFixture() {
 
 // Explicit local-only entry point for desktop acceptance testing.
 if (import.meta.main) {
-  const fixture = startAuthFixture();
+  const fixture = startAuthFixture(3095);
   console.log("Temporary authentication fixture: " + fixture.url);
   console.log("Synthetic accounts only. Press Ctrl+C to stop.");
   process.on("SIGINT", () => { fixture.stop(); process.exit(0); });
