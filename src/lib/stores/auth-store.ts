@@ -217,6 +217,12 @@ export const useAuthStore = create<AuthState>((set, get) => {
 
     setAppMode: async (mode: AppMode) => {
       await persistAppMode(mode).catch(() => {});
+      if (mode === "cloud" && get().appMode === "solo") {
+        // Solo startup skips API settings. Restore them before showing login.
+        const apiUrl = await loadApiUrl().catch(() => get().apiUrl);
+        set({ appMode: mode, apiUrl });
+        return;
+      }
       set({ appMode: mode });
     },
 
