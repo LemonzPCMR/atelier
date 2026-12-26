@@ -264,6 +264,11 @@ export const useAuthStore = create<AuthState>((set, get) => {
           const urlListener = onOauthUrl((url) => {
             try {
               const parsed = new URL(url);
+              const expected = new URL(redirectUri);
+              if (parsed.origin !== expected.origin || parsed.pathname !== expected.pathname) {
+                reject(new Error("Unexpected authentication callback address"));
+                return;
+              }
               const code = parsed.searchParams.get("code");
               if (code) {
                 resolve(code);
