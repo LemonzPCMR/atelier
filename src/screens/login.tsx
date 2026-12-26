@@ -158,6 +158,8 @@ function LoginCard() {
   const loginPhase = useAuthStore((s) => s.loginPhase);
   const login = useAuthStore((s) => s.login);
   const busy = loginPhase !== "idle";
+  const loginUrl = useAuthStore((s) => s.loginUrl);
+  const cancelLogin = useAuthStore((s) => s.cancelLogin);
 
   return (
     <div className="liquid-glass w-full max-w-sm rounded-2xl p-8">
@@ -165,7 +167,17 @@ function LoginCard() {
       <p className="mt-1 text-sm text-grey">{t("signInSubtitle")}</p>
 
       {busy ? (
-        <LoginProgress phase={loginPhase} />
+        <>
+          <LoginProgress phase={loginPhase} />
+          {loginPhase === "awaiting" && loginUrl && (
+            <div className="mt-3 flex flex-col gap-2">
+              <Label htmlFor="manual-login-url">{t("manualLoginUrl", { defaultValue: "Open this URL in your browser if needed" })}</Label>
+              <Input id="manual-login-url" readOnly value={loginUrl} onFocus={(e) => e.target.select()} />
+              <Button variant="outline" size="sm" onClick={() => void navigator.clipboard.writeText(loginUrl).catch(() => document.getElementById("manual-login-url")?.focus())}>{t("manualLoginCopy", { defaultValue: "Copy login URL" })}</Button>
+              <Button variant="ghost" size="sm" onClick={cancelLogin}>{t("common:cancel", { defaultValue: "Cancel" })}</Button>
+            </div>
+          )}
+        </>
       ) : (
         <Button
           className="mt-6 h-11 w-full bg-brand text-white hover:bg-brand-hover"
@@ -182,7 +194,7 @@ function LoginCard() {
       )}
 
       <div className="mt-6 border-t border-line pt-4">
-        <ApiUrlAdvanced />
+        {!busy && <ApiUrlAdvanced />}
       </div>
 
       <div className="mt-4 flex flex-col items-center gap-1">
@@ -190,6 +202,7 @@ function LoginCard() {
           variant="ghost"
           size="sm"
           className="text-grey hover:text-foreground"
+          disabled={busy}
           onClick={() => useAuthStore.getState().setAppMode("solo")}
         >
           {t("soloOption")}
