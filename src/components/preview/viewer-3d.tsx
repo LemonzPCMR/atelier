@@ -167,6 +167,8 @@ function GlbModel({
 function frameForPreset(
   bounds: Box3,
   preset: CameraPreset,
+  aspect: number,
+  verticalFov: number,
 ): { position: Vector3; target: Vector3 } {
   const center = bounds.getCenter(new Vector3());
   const size = bounds.getSize(new Vector3());
@@ -198,6 +200,13 @@ function frameForPreset(
       break;
   }
 
+  // Fit the complete model in narrow panels as well as wide viewports.
+  if (preset === "gesamt") {
+    const verticalHalf = verticalFov * Math.PI / 360;
+    const horizontalHalf = Math.atan(Math.tan(verticalHalf) * Math.max(aspect, 0.01));
+    const radius = size.length() / 2;
+    distance = Math.max(distance, radius / Math.sin(Math.min(verticalHalf, horizontalHalf)) * 1.1);
+  }
   const direction = new Vector3(0.55, 0.28, 1).normalize();
   return { position: target.clone().add(direction.multiplyScalar(distance)), target };
 }
@@ -227,6 +236,7 @@ function CameraRig({
   autoRotate: boolean;
 }) {
   const camera = useThree((s) => s.camera);
+  const size = useThree((s) => s.size);
   const controlsRef = useRef<ComponentRef<typeof OrbitControls>>(null);
   const lastFrame = useRef<string | null>(null);
 
@@ -238,7 +248,7 @@ function CameraRig({
     if (lastFrame.current === signature) return;
     lastFrame.current = signature;
 
-    const { position, target } = frameForPreset(bounds, preset);
+    const { position, target } = frameForPreset(bounds, preset, size.width / Math.max(size.height, 1), "fov" in camera ? Number(camera.fov) : 40);
     camera.position.copy(position);
     const controls = controlsRef.current;
     if (controls) {
@@ -247,7 +257,7 @@ function CameraRig({
     } else {
       camera.lookAt(target);
     }
-  }, [bounds, preset, frameNonce, camera]);
+  }, [bounds, preset, frameNonce, camera, size.width, size.height]);
 
   return (
     <OrbitControls
