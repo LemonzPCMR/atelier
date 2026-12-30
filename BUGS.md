@@ -31,12 +31,13 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 ### BUG-005 — AppImage WebKit graphics failures
 - Startup EGL_BAD_PARAMETER requires system Wayland client preload. Shutdown SIGABRT stack includes Mesa Gallium and TLS deallocation; cause not confirmed.
 - Investigate bundled/system library compatibility and native packaging.
+- AppImage GTK hook forced X11; production executable now selects Wayland with X11 fallback before GTK initialization. Unmodified distributed AppImage passed X11 and headless Wayland startup in CI run 52695970922, without host library preload. Arch hardware startup and clean shutdown remain unverified.
 
 ### BUG-006 — Desktop window lifecycle
-- Duplicate native/custom decorations; closing main window can leave log window open. Close owned windows with main window and verify both platforms.
+- Duplicate native/custom decorations; closing main window can leave log window open. Native decoration detection implemented; existing main-window destruction handler closes secondary windows. Desktop retest pending; Windows interactive testing excluded by owner.
 
 ### BUG-007 — Import diagnostics and alternation limits
-- Import UI truncates warnings to three; folder scanner can silently ignore unmatched YLDs. Provide complete report.
+- Import UI now shows complete scrollable warnings; scanner prioritizes exact YLD matches and reports unmatched or competing candidates. Synthetic regression tests passed.
 - Only one first-person companion is represented; higher alternations are deliberately unsupported. Document rather than expand Linux port scope.
 - User retest of correctly named and paired assets passed; no confirmed Linux import regression.
 
@@ -49,4 +50,4 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 - Upstream documentation verified: https://github.com/grandTheftAtelier/atelier-api/blob/master/README.md. Backend is separately deployed (Bun + MongoDB); real Discord credentials are server-side. GET /health and /health/ready are documented probes. Development-only ATELIER_DEV_FAKE_AUTH supports callback/exchange testing without Discord credentials. No public production origin established. Do not enable fake auth in production.
 - Host opener patch passed CI: https://github.com/LemonzPCMR/atelier/actions/runs/51884444813; desktop retest pending.
 
-- BUG-004 runtime verification: KDE Wayland AppImage host launcher opened Firefox automatically on two consecutive attempts; launcher exited successfully both times. Browser-launch regression resolved on tested desktop. BUG-008 remains open: backend unavailable, callback and token exchange not verified.
+- BUG-004 runtime verification: KDE Wayland AppImage host launcher opened Firefox automatically on two consecutive attempts; launcher exited successfully both times. Browser-launch regression resolved on tested desktop. BUG-008 local backend and authentication subsequently confirmed working by owner on 2026-12-30. Hosted/cloud acceptance remains deferred.
