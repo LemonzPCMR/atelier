@@ -241,14 +241,19 @@ function CameraRig({
   const lastFrame = useRef<string | null>(null);
 
   useEffect(() => {
-    if (!bounds || bounds.isEmpty()) return;
+    if (!bounds || bounds.isEmpty()) {
+      lastFrame.current = null;
+      return;
+    }
+    if (size.width <= 0 || size.height <= 0) return;
     // Re-frame when the rendered set (bounds), the preset or the explicit
     // Fokus nonce changes — texture switches keep the camera untouched.
-    const signature = `${preset}|${frameNonce}|${boundsSignature(bounds)}`;
+    const aspect = size.width / size.height;
+    const signature = `${preset}|${frameNonce}|${boundsSignature(bounds)}|${preset === "gesamt" ? aspect.toFixed(2) : ""}`;
     if (lastFrame.current === signature) return;
     lastFrame.current = signature;
 
-    const { position, target } = frameForPreset(bounds, preset, size.width / Math.max(size.height, 1), "fov" in camera ? Number(camera.fov) : 40);
+    const { position, target } = frameForPreset(bounds, preset, aspect, "fov" in camera ? Number(camera.fov) : 40);
     camera.position.copy(position);
     const controls = controlsRef.current;
     if (controls) {
