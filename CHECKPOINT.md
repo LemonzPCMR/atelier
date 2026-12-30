@@ -21,3 +21,9 @@ Correction: the earlier private-asset execution result is not independently veri
 ## Private asset runtime verification
 
 Executed the Linux sidecar artifact from CI run 51724469763 locally against owner-authorized private Legacy clothing assets. Exit status 0; YDD/YTD parsing and GLB generation passed (one drawable, one texture, 9144 vertices, 3048 triangles). No private asset bytes or names committed. This verifies the standalone preview pipeline, not installed-game encrypted archive loading, animation or desktop rendering. Temporary executable extraction removed after execution.
+
+## 2026-12-30 owner acceptance update
+
+Owner reports the local official API is working after API endpoint persistence fixes (6c5e137). The existing Bun service was already listening on port 3096; do not start a duplicate instance. Earlier owner testing also confirmed clothing imports, skeleton/animations and empty project reopening. These are owner-reported results, not new automated test evidence. Paid infrastructure is deferred; do not bypass authentication or add Enhanced support.
+
+Next: reconcile remaining L04/L09/L14 acceptance evidence, investigate BUG-005 and BUG-006, and verify native file dialogs, camera controls, real YLD/first-person companions and exports. Keep Windows compatibility. Do not mark stable release complete without runtime evidence.
