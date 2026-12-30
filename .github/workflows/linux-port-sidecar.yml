@@ -60,6 +60,24 @@ jobs:
           path: src-tauri/target/release/bundle/appimage/*.AppImage
           if-no-files-found: error
 
+      - name: Linux packaged AppImage startup smoke test
+        if: runner.os == 'Linux'
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          image="$(find src-tauri/target/release/bundle/appimage -maxdepth 1 -name '*.AppImage' -print -quit)"
+          test -n "$image"
+          status=0
+          dbus-run-session -- xvfb-run -a timeout 30s "$image" > appimage-smoke.log 2>&1 || status=$?
+          cat appimage-smoke.log
+          test "$status" -eq 124
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: atelier-appimage-smoke-log
+          path: appimage-smoke.log
+          if-no-files-found: ignore
+
       - name: Linux native credential roundtrip
         if: runner.os == 'Linux'
         run: |
