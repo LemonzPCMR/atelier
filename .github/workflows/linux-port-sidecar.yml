@@ -108,8 +108,9 @@ jobs:
             status=0
             timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
             cat appimage-wayland-smoke.log
+            printf "Wayland exit status: %s (expected 124)\n" "$status"
             test "$status" -eq 124
-            grep -q "sidecar ready" appimage-wayland-smoke.log
+            sed -E "s/\x1B\[[0-9;]*m//g" appimage-wayland-smoke.log | grep -q "sidecar ready"
           '
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'Linux'
