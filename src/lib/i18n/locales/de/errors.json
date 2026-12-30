@@ -167,6 +167,7 @@
     "scan_dir_unreadable": "Ordner nicht lesbar: {{path}} ({{error}})",
     "scan_pack_metadata_unreadable": "pack-metadata.json konnte nicht gelesen werden ({{path}}): {{error}}",
     "scan_pack_metadata_no_drawables": "pack-metadata.json ohne „drawables“-Liste: {{path}}",
+    "scan_yld_unmatched": "Physikdatei konnte keinem eindeutigen verfügbaren YDD zugeordnet werden: {{file}}",
     "scan_alternation_skipped": "Alternations-Modell nicht importiert (nicht unterstützt): {{file}}"
   }
 }
