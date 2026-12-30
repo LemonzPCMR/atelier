@@ -117,6 +117,12 @@ jobs:
               find appimage-inspect/squashfs-root -iname "*wayland*" -o -iname "*egl*" -o -iname "*gtk*" > appimage-libraries.log
               cat appimage-libraries.log
               LD_DEBUG=libs timeout 10s "$APPIMAGE_PATH" > appimage-loader.log 2>&1 || true
+              host_client="$(ldconfig -p | grep -m1 "libwayland-client.so.0 .*x86-64" | sed "s/.*=> //")"
+              test -f "$host_client"
+              preload_status=0
+              LD_PRELOAD="$host_client" timeout 30s "$APPIMAGE_PATH" > appimage-wayland-preload.log 2>&1 || preload_status=$?
+              cat appimage-wayland-preload.log
+              printf "Host Wayland client preload exit status: %s (expected 124)\n" "$preload_status"
             fi
             test "$status" -eq 124
           '
@@ -132,6 +138,7 @@ jobs:
             wayland-info.log
             appimage-libraries.log
             appimage-loader.log
+            appimage-wayland-preload.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
