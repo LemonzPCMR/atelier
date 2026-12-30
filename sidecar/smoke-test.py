@@ -84,6 +84,23 @@ with subprocess.Popen([str(binary)], env=env, stdout=subprocess.PIPE, text=True)
                 parent = pathlib.Path(entry['yddPath']).parent
                 assert pathlib.Path(entry['textures'][0]['path']).parent == parent, entry
                 assert pathlib.Path(entry['yldPath']).parent == parent, entry
+            physics = folder / 'Physics'
+            physics.mkdir()
+            for filename in ('jbib_000.yld', 'jbib_000_u.ydd', 'jbib_000_u.yld',
+                             'jbib_999_u.yld', 'uppr_001_u.ydd', 'uppr_001.yld',
+                             'lowr_002_u.ydd', 'lowr_002_r.ydd', 'lowr_002.yld'):
+                (physics / filename).touch()
+            result = post('/import/scan', {'folderPath': str(physics)})
+            by_name = {pathlib.Path(e['yddPath']).name: e for e in result['entries']}
+            assert len(by_name) == 4, result
+            assert pathlib.Path(by_name['jbib_000_u.ydd']['yldPath']).name == 'jbib_000_u.yld', result
+            assert pathlib.Path(by_name['uppr_001_u.ydd']['yldPath']).name == 'uppr_001.yld', result
+            assert not by_name['lowr_002_u.ydd'].get('yldPath'), result
+            assert not by_name['lowr_002_r.ydd'].get('yldPath'), result
+            unmatched = {pathlib.Path(w['params']['file']).name for w in result['warnings']
+                         if w['code'] == 'scan_yld_unmatched'}
+            assert unmatched == {'jbib_000.yld', 'jbib_999_u.yld', 'lowr_002.yld'}, result
+            print('YLD exact priority, fallback, ambiguity and unmatched checks passed')
             metadata = folder / 'Metadata'
             metadata.mkdir()
             for filename in ('jbib_000_u.YDD', 'jbib_000_u_1.YDD', 'jbib_000_u.YLD', 'jbib_diff_000_a_uni.YTD'):
