@@ -172,25 +172,40 @@ function UserChip() {
   );
 }
 
-/** Custom window controls — the native title bar is disabled (decorations: false). */
+/** Custom controls are only needed when the native title bar is disabled. */
 export function WindowControls() {
   const { t } = useTranslation("shell");
   const [maximized, setMaximized] = useState(false);
+  const [decorated, setDecorated] = useState<boolean | null>(null);
 
   useEffect(() => {
     const win = getCurrentWindow();
     let unlisten: (() => void) | undefined;
-    void win.isMaximized().then(setMaximized).catch(() => {});
+    let disposed = false;
+    void win.isDecorated().then((value) => {
+      if (!disposed) setDecorated(value);
+    }).catch(() => {
+      if (!disposed) setDecorated(false);
+    });
+    void win.isMaximized().then((value) => {
+      if (!disposed) setMaximized(value);
+    }).catch(() => {});
     void win
       .onResized(() => {
         void win.isMaximized().then(setMaximized).catch(() => {});
       })
       .then((fn) => {
-        unlisten = fn;
+        if (disposed) fn();
+        else unlisten = fn;
       })
       .catch(() => {});
-    return () => unlisten?.();
+    return () => {
+      disposed = true;
+      unlisten?.();
+    };
   }, []);
+
+  if (decorated !== false) return null;
 
   const buttonClass =
     "flex h-8 w-10 items-center justify-center rounded-[8px] text-grey transition-colors hover:bg-fill-2 hover:text-foreground";
