@@ -110,7 +110,7 @@ jobs:
             cat appimage-wayland-smoke.log
             printf "Wayland exit status: %s (expected 124)\n" "$status"
             test "$status" -eq 124
-            sed -E "s/\x1B\[[0-9;]*m//g" appimage-wayland-smoke.log | grep -q "sidecar ready"
+            grep -F "sidecar ready" appimage-wayland-smoke.log > /dev/null
           '
       - uses: actions/upload-artifact@v4
         if: always() && runner.os == 'Linux'
