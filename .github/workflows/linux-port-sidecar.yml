@@ -104,6 +104,7 @@ jobs:
             status=0
             timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
             cat appimage-wayland-smoke.log
+            printf "Wayland AppImage exit status: %s (expected 124)\n" "$status" | tee appimage-wayland-status.log
             test "$status" -eq 124
           '
       - uses: actions/upload-artifact@v4
@@ -113,6 +114,7 @@ jobs:
           path: |
             weston-smoke.log
             appimage-wayland-smoke.log
+            appimage-wayland-status.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
