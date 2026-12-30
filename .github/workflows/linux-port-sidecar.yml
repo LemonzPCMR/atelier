@@ -40,7 +40,7 @@ jobs:
 
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential xvfb xauth dbus-x11 gnome-keyring weston
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential xvfb xauth dbus-x11 gnome-keyring weston libgtk-3-bin wayland-utils
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -102,6 +102,11 @@ jobs:
             done
             test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
             dbus-update-activation-environment XDG_RUNTIME_DIR WAYLAND_DISPLAY XDG_SESSION_TYPE GDK_BACKEND
+            wayland-info > wayland-info.log 2>&1 || true
+            native_status=0
+            timeout 15s "$(realpath src-tauri/target/release/atelier)" > native-wayland-smoke.log 2>&1 || native_status=$?
+            printf "Native Wayland exit status: %s\n" "$native_status"
+            cat native-wayland-smoke.log
             status=0
             timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
             cat appimage-wayland-smoke.log
@@ -116,6 +121,8 @@ jobs:
             weston-smoke.log
             appimage-wayland-smoke.log
             appimage-wayland-status.log
+            native-wayland-smoke.log
+            wayland-info.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
