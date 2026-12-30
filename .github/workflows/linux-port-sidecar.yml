@@ -111,6 +111,13 @@ jobs:
             timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
             cat appimage-wayland-smoke.log
             printf "Wayland AppImage exit status: %s (expected 124)\n" "$status" | tee appimage-wayland-status.log
+            if test "$status" -ne 124; then
+              mkdir -p appimage-inspect
+              (cd appimage-inspect && "$APPIMAGE_PATH" --appimage-extract > /dev/null)
+              find appimage-inspect/squashfs-root -iname "*wayland*" -o -iname "*egl*" -o -iname "*gtk*" > appimage-libraries.log
+              cat appimage-libraries.log
+              LD_DEBUG=libs timeout 10s "$APPIMAGE_PATH" > appimage-loader.log 2>&1 || true
+            fi
             test "$status" -eq 124
           '
       - uses: actions/upload-artifact@v4
@@ -123,6 +130,8 @@ jobs:
             appimage-wayland-status.log
             native-wayland-smoke.log
             wayland-info.log
+            appimage-libraries.log
+            appimage-loader.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
