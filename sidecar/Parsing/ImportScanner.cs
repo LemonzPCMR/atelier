@@ -314,6 +314,14 @@ public static class ImportScanner
         // model; _2+ cannot be represented and are reported but not imported.
         FoldAlternationModels(candidates, consumed, warnings);
 
+        // Reserve exact physics companions before attempting loose matches.
+        foreach (var candidate in candidates)
+        {
+            var physics = FindFile(files, Path.GetFileNameWithoutExtension(candidate.Path) + ".yld");
+            if (physics != null && consumed.Add(physics))
+                candidate.YldPath = physics;
+        }
+
         foreach (var file in files)
         {
             if (consumed.Contains(file)) continue;
@@ -360,6 +368,8 @@ public static class ImportScanner
                 }
                 if (owner is { YldPath: null })
                     owner.YldPath = file;
+                else
+                    warnings.Add(LocalizedMessage.Of("scan_yld_unmatched", ("file", file)));
             }
         }
 
