@@ -86,10 +86,7 @@ jobs:
           image="$(find src-tauri/target/release/bundle/appimage -maxdepth 1 -name '*.AppImage' -print -quit)"
           test -n "$image"
           image="$(realpath "$image")"
-          mkdir -p appimage-inspect
-          (cd appimage-inspect && "$image" --appimage-extract > /dev/null)
-          find appimage-inspect/squashfs-root/apprun-hooks -type f -name "*.sh" -exec sed -i "s/^export GDK_BACKEND=x11.*/export GDK_BACKEND=wayland/" {} +
-          export APPIMAGE_PATH="$(realpath appimage-inspect/squashfs-root/AppRun)"
+          export APPIMAGE_PATH="$image"
           dbus-run-session -- bash -e -c '
             export XDG_RUNTIME_DIR="$(mktemp -d)"
             export WAYLAND_DISPLAY=wayland-ci
