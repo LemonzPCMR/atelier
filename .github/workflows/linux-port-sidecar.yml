@@ -40,7 +40,7 @@ jobs:
 
       - name: Install Linux desktop dependencies
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential xvfb xauth dbus-x11 gnome-keyring
+        run: sudo apt-get update && sudo apt-get install -y libwebkit2gtk-4.1-dev libayatana-appindicator3-dev librsvg2-dev libxdo-dev libssl-dev build-essential xvfb xauth dbus-x11 gnome-keyring weston
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
         with:
@@ -76,6 +76,43 @@ jobs:
         with:
           name: atelier-appimage-smoke-log
           path: appimage-smoke.log
+          if-no-files-found: ignore
+
+      - name: Linux packaged AppImage Wayland startup probe
+        if: runner.os == 'Linux'
+        continue-on-error: true
+        env:
+          APPIMAGE_EXTRACT_AND_RUN: '1'
+        run: |
+          image="$(find src-tauri/target/release/bundle/appimage -maxdepth 1 -name '*.AppImage' -print -quit)"
+          test -n "$image"
+          export APPIMAGE_PATH="$(realpath "$image")"
+          dbus-run-session -- bash -e -c '
+            export XDG_RUNTIME_DIR="$(mktemp -d)"
+            export WAYLAND_DISPLAY=wayland-ci
+            export XDG_SESSION_TYPE=wayland
+            export GDK_BACKEND=wayland
+            unset DISPLAY
+            weston --backend=headless-backend.so --socket="$WAYLAND_DISPLAY" --idle-time=0 > weston-smoke.log 2>&1 &
+            compositor=$!
+            trap "kill $compositor 2>/dev/null || true; rm -rf \"$XDG_RUNTIME_DIR\"" EXIT
+            for i in $(seq 1 50); do
+              test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY" && break
+              sleep 0.2
+            done
+            test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+            status=0
+            timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
+            cat appimage-wayland-smoke.log
+            test "$status" -eq 124
+          '
+      - uses: actions/upload-artifact@v4
+        if: always() && runner.os == 'Linux'
+        with:
+          name: atelier-wayland-smoke-logs
+          path: |
+            weston-smoke.log
+            appimage-wayland-smoke.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
