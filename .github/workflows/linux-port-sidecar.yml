@@ -93,7 +93,7 @@ jobs:
             export XDG_SESSION_TYPE=wayland
             export GDK_BACKEND=wayland
             unset DISPLAY
-            weston --backend=headless-backend.so --socket="$WAYLAND_DISPLAY" --idle-time=0 > weston-smoke.log 2>&1 &
+            weston --backend=headless-backend.so --use-pixman --width=1440 --height=900 --socket="$WAYLAND_DISPLAY" --idle-time=0 > weston-smoke.log 2>&1 &
             compositor=$!
             trap "kill $compositor 2>/dev/null || true; rm -rf \"$XDG_RUNTIME_DIR\"" EXIT
             for i in $(seq 1 50); do
@@ -101,6 +101,7 @@ jobs:
               sleep 0.2
             done
             test -S "$XDG_RUNTIME_DIR/$WAYLAND_DISPLAY"
+            dbus-update-activation-environment XDG_RUNTIME_DIR WAYLAND_DISPLAY XDG_SESSION_TYPE GDK_BACKEND
             status=0
             timeout 30s "$APPIMAGE_PATH" > appimage-wayland-smoke.log 2>&1 || status=$?
             cat appimage-wayland-smoke.log
