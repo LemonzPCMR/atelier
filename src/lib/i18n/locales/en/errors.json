@@ -167,6 +167,7 @@
     "scan_dir_unreadable": "Folder not readable: {{path}} ({{error}})",
     "scan_pack_metadata_unreadable": "pack-metadata.json could not be read ({{path}}): {{error}}",
     "scan_pack_metadata_no_drawables": "pack-metadata.json without a “drawables” list: {{path}}",
+    "scan_yld_unmatched": "Physics companion not assigned to a unique available YDD: {{file}}",
     "scan_alternation_skipped": "Alternation model not imported (unsupported): {{file}}"
   }
 }
