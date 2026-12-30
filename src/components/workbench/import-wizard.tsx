@@ -449,13 +449,14 @@ export function ImportWizard() {
         parts.push(t("importWizard.skipped", { count: result.skipped.length }));
       }
       toast.success(parts.join(" · "), {
-        description:
-          result.skipped.length > 0
-            ? result.skipped
-                .slice(0, 3)
-                .map((s) => `${baseName(s.path)}: ${s.reason}`)
-                .join("\n")
-            : undefined,
+        description: result.skipped.length > 0 ? (
+          <div className="max-h-48 overflow-y-auto break-words">
+            {result.skipped.map((s, index) => (
+              <p key={index}>{baseName(s.path)}: {s.reason}</p>
+            ))}
+          </div>
+        ) : undefined,
+        ...(result.skipped.length > 0 ? { duration: Infinity, closeButton: true } : {}),
       });
       setOpen(false);
       reset();
