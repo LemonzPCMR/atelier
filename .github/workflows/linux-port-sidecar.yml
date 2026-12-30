@@ -125,6 +125,12 @@ jobs:
               printf "AppRun hooks:\n"
               cat appimage-inspect/squashfs-root/apprun-hooks/*.sh > appimage-hooks.log
               cat appimage-hooks.log
+              # Modify only the extracted diagnostic copy, never the release artifact.
+              find appimage-inspect/squashfs-root/apprun-hooks -type f -name "*.sh" -exec sed -i "s/^export GDK_BACKEND=x11.*/export GDK_BACKEND=wayland/" {} +
+              hook_status=0
+              timeout 30s "$(realpath appimage-inspect/squashfs-root/AppRun)" > appimage-wayland-hook.log 2>&1 || hook_status=$?
+              cat appimage-wayland-hook.log
+              printf "Wayland-enabled AppRun exit status: %s (expected 124)\n" "$hook_status"
               protocol_status=0
               WAYLAND_DEBUG=client G_MESSAGES_DEBUG=all timeout 10s "$APPIMAGE_PATH" > appimage-protocol.log 2>&1 || protocol_status=$?
               tail -n 100 appimage-protocol.log
@@ -150,6 +156,7 @@ jobs:
             appimage-loader.log
             appimage-wayland-preload.log
             appimage-hooks.log
+            appimage-wayland-hook.log
             appimage-protocol.log
             appimage-direct.log
           if-no-files-found: ignore
