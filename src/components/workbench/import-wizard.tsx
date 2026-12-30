@@ -522,19 +522,12 @@ export function ImportWizard() {
             {warnings.length > 0 && (
               <div className="flex items-start gap-2 rounded-[14px] border border-amber-500/25 bg-amber-500/10 px-3 py-2">
                 <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-300" />
-                <div className="text-xs text-amber-200">
-                  {warnings.slice(0, 3).map((w) => (
-                    <p key={`${w.code}:${JSON.stringify(w.params ?? {})}`}>
+                <div className="max-h-40 min-w-0 flex-1 overflow-y-auto break-words text-xs text-amber-200">
+                  {warnings.map((w, index) => (
+                    <p key={`${index}:${w.code}:${JSON.stringify(w.params ?? {})}`}>
                       {localizeWarning(w)}
                     </p>
                   ))}
-                  {warnings.length > 3 && (
-                    <p className="text-amber-200/60">
-                      {t("importWizard.moreWarnings", {
-                        count: warnings.length - 3,
-                      })}
-                    </p>
-                  )}
                 </div>
               </div>
             )}
