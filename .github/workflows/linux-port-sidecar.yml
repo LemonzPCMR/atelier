@@ -122,6 +122,16 @@ jobs:
               preload_status=0
               LD_PRELOAD="$host_client" timeout 30s "$APPIMAGE_PATH" > appimage-wayland-preload.log 2>&1 || preload_status=$?
               cat appimage-wayland-preload.log
+              printf "AppRun hooks:\n"
+              cat appimage-inspect/squashfs-root/apprun-hooks/*.sh > appimage-hooks.log
+              cat appimage-hooks.log
+              protocol_status=0
+              WAYLAND_DEBUG=client G_MESSAGES_DEBUG=all timeout 10s "$APPIMAGE_PATH" > appimage-protocol.log 2>&1 || protocol_status=$?
+              tail -n 100 appimage-protocol.log
+              direct_status=0
+              timeout 15s "$(realpath appimage-inspect/squashfs-root/usr/bin/atelier)" > appimage-direct.log 2>&1 || direct_status=$?
+              printf "Extracted executable exit status: %s\n" "$direct_status"
+              cat appimage-direct.log
               printf "Host Wayland client preload exit status: %s (expected 124)\n" "$preload_status"
             fi
             test "$status" -eq 124
@@ -139,6 +149,9 @@ jobs:
             appimage-libraries.log
             appimage-loader.log
             appimage-wayland-preload.log
+            appimage-hooks.log
+            appimage-protocol.log
+            appimage-direct.log
           if-no-files-found: ignore
 
       - name: Linux native credential roundtrip
