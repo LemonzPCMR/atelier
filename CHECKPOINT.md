@@ -27,3 +27,7 @@ Executed the Linux sidecar artifact from CI run 51724469763 locally against owne
 Owner reports the local official API is working after API endpoint persistence fixes (6c5e137). The existing Bun service was already listening on port 3096; do not start a duplicate instance. Earlier owner testing also confirmed clothing imports, skeleton/animations and empty project reopening. These are owner-reported results, not new automated test evidence. Paid infrastructure is deferred; do not bypass authentication or add Enhanced support.
 
 Next: reconcile remaining L04/L09/L14 acceptance evidence, investigate BUG-005 and BUG-006, and verify native file dialogs, camera controls, real YLD/first-person companions and exports. Keep Windows compatibility. Do not mark stable release complete without runtime evidence.
+
+## 2026-12-31 desktop runtime fixes
+
+Owner confirmed the UI renders with system Wayland client preload and native Wayland, and that GTA game cache plus both freemode skeletons load. Local official API 0.4.0 and MongoDB returned healthy on 3096; direct apiUrl settings correction restored Discord sign-in. New candidate excludes the bundled Wayland client with a checksum-pinned linuxdeploy and package-content gate. The API address is visible at login and explicitly saved before proceeding. CI and owner restart without preload remain pending. Retain actual WebGL acceleration; do not mark L14 accepted from headless startup alone.

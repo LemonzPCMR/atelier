@@ -90,6 +90,9 @@ export async function getApiUrl(): Promise<string> {
 export async function setApiUrl(url: string): Promise<void> {
   const store = await getStore();
   await store.set("apiUrl", url.trim().replace(/\/+$/, "") || DEFAULT_API_URL);
+  // Do not acknowledge a new address until the on-disk store is saved.
+  // Autosave is debounced; sign-in/restart can otherwise observe the old value.
+  await store.save();
 }
 
 /**

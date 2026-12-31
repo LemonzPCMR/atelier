@@ -30,7 +30,7 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 
 ### BUG-005 — AppImage WebKit graphics failures
 - Startup EGL_BAD_PARAMETER requires system Wayland client preload. Shutdown SIGABRT stack includes Mesa Gallium and TLS deallocation; cause not confirmed.
-- Investigate bundled/system library compatibility and native packaging.
+- 2026-12-31: owner reproduced blank window/EGL_BAD_PARAMETER in the latest AppImage; forcing Wayland and preloading the system client library restored UI and GTA asset loading. Package using a checksum-verified linuxdeploy release that excludes libwayland-client.so*; inspect the extracted package to enforce the exclusion. Reference: https://github.com/thunderbird/thunderbolt/pull/1076. Owner launch without preload remains pending.
 - AppImage GTK hook forced X11; production executable now selects Wayland with X11 fallback before GTK initialization. Unmodified distributed AppImage passed X11 and headless Wayland startup in CI run 52695970922, without host library preload. Arch hardware startup and clean shutdown remain unverified.
 
 ### BUG-006 — Desktop window lifecycle
@@ -45,7 +45,7 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 
 ### BUG-008 — Authentication backend unavailable
 - Default API URL is http://127.0.0.1:3095; desktop curl returned connection refused. OAuth callback and sidecar listeners are separate services.
-- Determine supported deployment and production API address from upstream. Do not invent a server address or embed credentials. Cloud authentication remains blocked until a reachable configured backend is available.
+- 2026-12-31: owner's API health returned 200 on port 3096 and connection refused on 3095; setting apiUrl in settings.json restored sign-in. Keep the upstream default 3095 for unconfigured installs, expose the address on the sign-in screen, and explicitly save it to disk before reporting success. Retest after restarting the app. Do not automatically redirect credentials to a different server or embed credentials.
 
 - Upstream documentation verified: https://github.com/grandTheftAtelier/atelier-api/blob/master/README.md. Backend is separately deployed (Bun + MongoDB); real Discord credentials are server-side. GET /health and /health/ready are documented probes. Development-only ATELIER_DEV_FAKE_AUTH supports callback/exchange testing without Discord credentials. No public production origin established. Do not enable fake auth in production.
 - Host opener patch passed CI: https://github.com/LemonzPCMR/atelier/actions/runs/51884444813; desktop retest pending.

@@ -198,7 +198,9 @@ export const useAuthStore = create<AuthState>((set, get) => {
         const apiUrl = await loadApiUrl();
         set({ apiUrl });
       } catch {
-        // store plugin unavailable (plain browser dev) — keep default
+        // Store plugin unavailable (plain browser dev) — keep default, but
+        // surface the problem in native logs rather than silently resetting.
+        log.warn("Could not load persisted API address");
       }
       try {
         const tokens = await refreshSession();

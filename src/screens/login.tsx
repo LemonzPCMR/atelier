@@ -117,7 +117,8 @@ function ApiUrlAdvanced({ value, setValue, save, saving }: {
   saving: boolean;
 }) {
   const { t } = useTranslation("login");
-  const [open, setOpen] = useState(false);
+  // Keep the configured address visible before any authentication attempt.
+  const [open, setOpen] = useState(true);
 
   return (
     <Collapsible open={open} onOpenChange={setOpen} className="w-full">
@@ -146,7 +147,9 @@ function ApiUrlAdvanced({ value, setValue, save, saving }: {
             onClick={() => {
               void save()
                 .then(() => toast.success(t("apiUrlSaved")))
-                .catch(() => toast.error(t("invalidApiUrl", { defaultValue: "Enter a valid HTTP or HTTPS server address." })));
+                .catch((e: unknown) => toast.error(t("signInFailed"), {
+                  description: e instanceof Error ? e.message : String(e),
+                }));
             }}
           >
             {t("common:save")}
