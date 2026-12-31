@@ -31,3 +31,5 @@ Next: reconcile remaining L04/L09/L14 acceptance evidence, investigate BUG-005 a
 ## 2026-12-31 desktop runtime fixes
 
 Owner confirmed the UI renders with system Wayland client preload and native Wayland, and that GTA game cache plus both freemode skeletons load. Local official API 0.4.0 and MongoDB returned healthy on 3096; direct apiUrl settings correction restored Discord sign-in. New candidate excludes the bundled Wayland client with a checksum-pinned linuxdeploy and package-content gate. The API address is visible at login and explicitly saved before proceeding. CI and owner restart without preload remain pending. Retain actual WebGL acceleration; do not mark L14 accepted from headless startup alone.
+
+Follow-up: CI 52890139622 passed both platforms, including the new API persistence regression and single-client-library exclusion. Owner's real KDE desktop still showed EGL_BAD_PARAMETER, but the temporary AppDir with the entire bundled Wayland library family removed rendered correctly under native Wayland without preload. Updated package exclusion and artifact verification to cover libwayland-*.so*; normal distributed launch remains pending.

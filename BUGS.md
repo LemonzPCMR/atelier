@@ -33,6 +33,8 @@ The Linux port prioritizes native compatibility and functional regressions. Reco
 - 2026-12-31: owner reproduced blank window/EGL_BAD_PARAMETER in the latest AppImage; forcing Wayland and preloading the system client library restored UI and GTA asset loading. Package using a checksum-verified linuxdeploy release that excludes libwayland-client.so*; inspect the extracted package to enforce the exclusion. Reference: https://github.com/thunderbird/thunderbolt/pull/1076. Owner launch without preload remains pending.
 - AppImage GTK hook forced X11; production executable now selects Wayland with X11 fallback before GTK initialization. Unmodified distributed AppImage passed X11 and headless Wayland startup in CI run 52695970922, without host library preload. Arch hardware startup and clean shutdown remain unverified.
 
+- BUG-005 follow-up, 2026-12-31: first package exclusion build e440d1d passed Linux and Windows CI (52890139622), including the extracted-package gate and API persistence regression. Owner still reproduced EGL_BAD_PARAMETER in normal launch. Owner subsequently confirmed the same AppImage renders correctly when extracted to a temporary directory, all bundled libwayland-*.so* files removed, and AppRun launched with explicit native Wayland without preload. Expand the packaging exclusion and verification gate to the whole Wayland library family. Preserve GPU acceleration. Retest the distributed AppImage without environment overrides.
+
 ### BUG-006 — Desktop window lifecycle
 - Duplicate native/custom decorations; closing main window can leave log window open. Native decoration detection implemented; existing main-window destruction handler closes secondary windows. Desktop retest pending; Windows interactive testing excluded by owner.
 
